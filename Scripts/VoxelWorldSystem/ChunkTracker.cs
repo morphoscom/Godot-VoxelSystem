@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public partial class ChunkWatcher : Node
+public partial class ChunkTracker : Node
 {
 	[Export]
 	public byte Radius = 5;
@@ -84,7 +84,7 @@ public partial class ChunkWatcher : Node
         if (target == null)
 			return;
 
-		Vector3 position = target.Position;
+		Vector3 position = target.GlobalPosition;
 
 		Vector3I newCoordinate = new Vector3I(Mathf.FloorToInt(position.X / Chunk.SIZE),
 											Mathf.FloorToInt(position.Y / Chunk.SIZE),

@@ -6,8 +6,10 @@ public partial class WorldManager : Node
 {
 	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
 	private List<Vector3I> _chunksToRemove = new();
-	private ChunkWatcher _chunkWatcher;
-	private ChunkRender _chunkRender;
+	private ChunkTracker _chunkWatcher;
+	private ChunkRenderer _chunkRender;
+	private ITerrainGenerate _terrainGenerator;
+	private ChunkStorage _chunkStorage;
 
 	public void StartInstruments()
 	{
@@ -20,30 +22,42 @@ public partial class WorldManager : Node
 
 		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
 		{
-			data.Add(coordinate,(chunk, ChunkManager.GetNeighborChunks(coordinate)));
+			data.Add(coordinate,(chunk, _chunkStorage.GetNeighborChunks(coordinate)));
 		}
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkRender.Build(data);
+		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.BuildMeshes(data);
 
 		return arrayMeshes;
 	}
 
 	private void CreateChunksAndMeshes(List<Vector3I> coordinatesToAdd)
 	{
-		_chunksToAdd = ChunkManager.CreateChunksFromVectors(coordinatesToAdd);
 
-		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
+		_chunksToAdd = _chunkStorage.CreateChunksFromVectors(coordinatesToAdd);
 
-		ChunkManager.AddChunks(addedChunks);
+		Dictionary<Vector3I,Chunk> addedChunks = _terrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
+
+		_chunkStorage.AddChunks(addedChunks);
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
 
-		_chunkRender.CreateAndAddMeshes(arrayMeshes);
+		_chunkRender.AddMeshes(arrayMeshes);
+		
+		//edit neighbors chunks
+		_chunksToAdd.Clear();
+		foreach (Vector3I coordinate in coordinatesToAdd)
+		{
+			Dictionary<Vector3I, Chunk> chunkNeighbors = _chunkStorage.GetNeighborChunks(coordinate);
+			foreach((Vector3I chunkCoordinate, Chunk chunk) in chunkNeighbors)
+			{
+				_chunksToAdd.Add(chunkCoordinate,chunk);
+			}
+		}
 	}
 
 	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
 	{
-		_chunksToRemove = ChunkManager.RemoveChunksFromVectors(coordinatesToRemove);
+		_chunksToRemove = _chunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
 
 		_chunkRender.RemoveMeshes(_chunksToRemove);
 	}
@@ -57,10 +71,15 @@ public partial class WorldManager : Node
 	}
 	public override void _Ready()
     {
-        _chunkWatcher = GetNode<ChunkWatcher>("ChunkWatcher");
+        _chunkWatcher = GetNode<ChunkTracker>("ChunkWatcher");
 		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
 
-		_chunkRender = GetNode<ChunkRender>("ChunkRender");
+		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
+
+		_terrainGenerator = new NoiseTerrainGenerator();
+		_terrainGenerator.RandomizeNoiseSeed();
+
+		_chunkStorage = new ChunkStorage();
 
 		StartInstruments();
     }

@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://6i3m071v006j"]
 
-[ext_resource type="Script" uid="uid://b8qmow28fnwhb" path="res://Scripts/VoxelWorldSystem/ChunkWatcher.cs" id="1_e2o6t"]
+[ext_resource type="Script" uid="uid://b8qmow28fnwhb" path="res://Scripts/VoxelWorldSystem/ChunkTracker.cs" id="1_e2o6t"]
 [ext_resource type="Script" uid="uid://cx5ll3r3xgcmi" path="res://Scripts/VoxelWorldSystem/WorldManager.cs" id="1_feb5d"]
 [ext_resource type="Script" uid="uid://bl35ekmds15k1" path="res://Scripts/Camera3d.cs" id="2_feb5d"]
-[ext_resource type="Script" uid="uid://dyx0t07e02hx5" path="res://Scripts/VoxelWorldSystem/ChunkRender.cs" id="4_fc0e3"]
+[ext_resource type="Script" uid="uid://dyx0t07e02hx5" path="res://Scripts/VoxelWorldSystem/ChunkRenderer.cs" id="4_fc0e3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2o6t"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)

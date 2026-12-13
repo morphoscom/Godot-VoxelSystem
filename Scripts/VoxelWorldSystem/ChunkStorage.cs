@@ -2,10 +2,10 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public static class ChunkManager
+public class ChunkStorage
 {
-	private static readonly Dictionary<Vector3I, Chunk> _chunks = new();
-	private static readonly List<Vector3I> _cubeDirs = new(){Vector3I.Right,Vector3I.Left,Vector3I.Up,Vector3I.Down,Vector3I.Forward,Vector3I.Back};
+	private readonly Dictionary<Vector3I, Chunk> _chunks = new();
+	private readonly List<Vector3I> _cubeDirs = new(){Vector3I.Right,Vector3I.Left,Vector3I.Up,Vector3I.Down,Vector3I.Forward,Vector3I.Back};
 
 	// Возможно перенести в новый соответсвующий класс с методами инструментами
 	public static Vector3I ConvertToChunkPos(Vector3I chunkCoordinate)
@@ -13,7 +13,7 @@ public static class ChunkManager
 		return chunkCoordinate * Chunk.SIZE;
 	}
 
-	public static Dictionary<Vector3I,Chunk> CreateChunkFromVector(Vector3I coordinate)
+	public Dictionary<Vector3I,Chunk> CreateChunkFromVector(Vector3I coordinate)
 	{
 		Dictionary<Vector3I,Chunk> createdChunk = new();
 
@@ -24,7 +24,7 @@ public static class ChunkManager
 		return createdChunk;
 	}
 
-	public static void AddChunk(Vector3I coordinate, Chunk chunk)
+	public void AddChunk(Vector3I coordinate, Chunk chunk)
 	{
 		if (_chunks.ContainsKey(coordinate))
 			return;
@@ -32,7 +32,7 @@ public static class ChunkManager
 		_chunks.Add(coordinate,chunk);
 	}
 
-	public static void RemoveChunk(Vector3I coordinate)
+	public void RemoveChunk(Vector3I coordinate)
 	{
 		if(!_chunks.ContainsKey(coordinate))
 			return;
@@ -40,7 +40,7 @@ public static class ChunkManager
 		_chunks.Remove(coordinate);
 	}
 
-	public static Dictionary<Vector3I,Chunk> CreateChunksFromVectors(List<Vector3I> coordinates)
+	public Dictionary<Vector3I,Chunk> CreateChunksFromVectors(List<Vector3I> coordinates)
 	{
 		Dictionary<Vector3I,Chunk> createdChunks = new();
 
@@ -53,7 +53,7 @@ public static class ChunkManager
 		return createdChunks;
 	}
 
-	public static void AddChunks(Dictionary<Vector3I, Chunk> chunks)
+	public void AddChunks(Dictionary<Vector3I, Chunk> chunks)
 	{
 		foreach ((Vector3I coordinate, Chunk chunk) in chunks)
 		{
@@ -64,7 +64,7 @@ public static class ChunkManager
 		}
 	}
 
-	public static List<Vector3I> RemoveChunksFromVectors(List<Vector3I> coordinates)
+	public List<Vector3I> RemoveChunksFromVectors(List<Vector3I> coordinates)
 	{
 		List<Vector3I> RemovedChunkCoordinates = new();
 
@@ -79,7 +79,7 @@ public static class ChunkManager
 		return RemovedChunkCoordinates;
 	}
 
-	public static Dictionary<Vector3I,Chunk> GetNeighborChunks(Vector3I coordinate)
+	public Dictionary<Vector3I,Chunk> GetNeighborChunks(Vector3I coordinate)
 	{
 		Dictionary<Vector3I,Chunk> neighborChunks = new();
 
@@ -91,10 +91,6 @@ public static class ChunkManager
 			if (_chunks.TryGetValue(coordinate + direction, out Chunk neighborChunk))
 			{
 				neighborChunks.Add(coordinate + direction, neighborChunk);
-			}
-			else
-			{
-				neighborChunks.Add(coordinate + direction, new Chunk());
 			}
 		}
 		
