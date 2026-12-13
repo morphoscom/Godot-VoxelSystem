@@ -35,3 +35,7 @@ text = "Start"
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1360580264]
 script = ExtResource("2_feb5d")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1166612645]
+transform = Transform3D(0.49999997, 0.75, -0.4330127, 0, 0.49999997, 0.8660254, 0.86602545, -0.43301266, 0.24999997, 0, 0, 0)
+shadow_enabled = true

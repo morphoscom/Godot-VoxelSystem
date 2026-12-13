@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public partial class ChunkTracker : Node
 {
 	[Export]
-	public byte Radius = 5;
+	public byte Radius = 1;
 	[Export]
 	public Node3D target;
 	public event Action<List<Vector3I>, List<Vector3I>> CoordinatesChanged; 

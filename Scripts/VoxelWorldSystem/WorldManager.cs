@@ -62,7 +62,7 @@ public partial class WorldManager : Node
 			Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
 			foreach((Vector3I chunkCoordinate, Chunk chunk) in neighborChunks)
 			{
-				chunks.Add(chunkCoordinate,chunk);
+				chunks.TryAdd(chunkCoordinate,chunk);
 			}
 		}
 
