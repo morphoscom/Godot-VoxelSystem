@@ -9,6 +9,7 @@ public partial class WorldManager : Node
 	private ChunkTracker _chunkWatcher;
 	private ChunkRenderer _chunkRender;
 	private ITerrainGenerate _terrainGenerator;
+	private ChunkStorage _chunkStorage;
 
 	public void StartInstruments()
 	{
@@ -21,7 +22,7 @@ public partial class WorldManager : Node
 
 		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
 		{
-			data.Add(coordinate,(chunk, ChunkStorage.GetNeighborChunks(coordinate)));
+			data.Add(coordinate,(chunk, _chunkStorage.GetNeighborChunks(coordinate)));
 		}
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.BuildMeshes(data);
@@ -31,20 +32,32 @@ public partial class WorldManager : Node
 
 	private void CreateChunksAndMeshes(List<Vector3I> coordinatesToAdd)
 	{
-		_chunksToAdd = ChunkStorage.CreateChunksFromVectors(coordinatesToAdd);
+
+		_chunksToAdd = _chunkStorage.CreateChunksFromVectors(coordinatesToAdd);
 
 		Dictionary<Vector3I,Chunk> addedChunks = _terrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
 
-		ChunkStorage.AddChunks(addedChunks);
+		_chunkStorage.AddChunks(addedChunks);
 
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
 
 		_chunkRender.AddMeshes(arrayMeshes);
+		
+		//edit neighbors chunks
+		_chunksToAdd.Clear();
+		foreach (Vector3I coordinate in coordinatesToAdd)
+		{
+			Dictionary<Vector3I, Chunk> chunkNeighbors = _chunkStorage.GetNeighborChunks(coordinate);
+			foreach((Vector3I chunkCoordinate, Chunk chunk) in chunkNeighbors)
+			{
+				_chunksToAdd.Add(chunkCoordinate,chunk);
+			}
+		}
 	}
 
 	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
 	{
-		_chunksToRemove = ChunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
+		_chunksToRemove = _chunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
 
 		_chunkRender.RemoveMeshes(_chunksToRemove);
 	}
@@ -65,6 +78,8 @@ public partial class WorldManager : Node
 
 		_terrainGenerator = new NoiseTerrainGenerator();
 		_terrainGenerator.RandomizeNoiseSeed();
+
+		_chunkStorage = new ChunkStorage();
 
 		StartInstruments();
     }

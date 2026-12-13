@@ -18,25 +18,20 @@ public partial class Chunk
 
 	private int CoordinateToIndex(Vector3I coordinate)
 	{
-		if (coordinate.X >= 0 && coordinate.X < SIZE &&
-			coordinate.Y >= 0 && coordinate.Y < SIZE &&
-			coordinate.Z >= 0 && coordinate.Z < SIZE)
+		if (coordinate.X < 0 && coordinate.X >= SIZE &&
+			coordinate.Y < 0 && coordinate.Y >= SIZE &&
+			coordinate.Z < 0 && coordinate.Z >= SIZE)
 		{
-			return coordinate.X + SIZE * (coordinate.Y + SIZE * coordinate.Z);	
+			throw new ArgumentNullException(nameof(coordinate));
 		}
 		else
 		{
-			return 0;
+			return coordinate.X + SIZE * (coordinate.Y + SIZE * coordinate.Z);
 		}
 	}
 
 	// Возможно перенести в новый соответсвующий класс с методами инструментами
 	public static Vector3I ConvertToVoxelPos(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
-	{
-		return ChunkStorage.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
-	}
-
-	public static Vector3I ConvertToVoxelCoordinate(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
 	{
 		return ChunkStorage.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
 	}

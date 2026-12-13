@@ -109,19 +109,19 @@ public static class ChunkMesher
                                 Vector3I neighborChunkPosition = ChunkStorage.ConvertToChunkPos(neighborChunkCoordinate);
 
                                 Vector3I voxelPosition = Chunk.ConvertToVoxelPos(coordinate,voxelCoordinate);
-
                                 Vector3I neighborVoxelPosition = voxelPosition + face.Direction;
+
                                 neighborVoxelCoordinate = new Vector3I(neighborVoxelPosition.X - neighborChunkPosition.X,
                                                                         neighborVoxelPosition.Y - neighborChunkPosition.Y,
                                                                         neighborVoxelPosition.Z - neighborChunkPosition.Z);
 
-                                if (!data.neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
+                                if (data.neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
                                 {
-                                    neighborVoxel = new Voxel();
+                                    neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);
                                 }
                                 else
                                 {
-                                    neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);    
+                                    neighborVoxel = new Voxel();       
                                 }
                             }
                             else
@@ -141,6 +141,7 @@ public static class ChunkMesher
                     }
                 }
             }
+            // пропускаем меш если он полностью пустой, например внутри других чанков
             if (!hasGeometry)
                 continue;
         

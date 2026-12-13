@@ -84,7 +84,7 @@ public partial class ChunkTracker : Node
         if (target == null)
 			return;
 
-		Vector3 position = target.Position;
+		Vector3 position = target.GlobalPosition;
 
 		Vector3I newCoordinate = new Vector3I(Mathf.FloorToInt(position.X / Chunk.SIZE),
 											Mathf.FloorToInt(position.Y / Chunk.SIZE),
