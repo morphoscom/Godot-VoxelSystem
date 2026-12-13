@@ -69,7 +69,7 @@ public static class ChunkMesher
 
     // TODO:    Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
     //          Также распелить на методы
-    public static Dictionary<Vector3I,ArrayMesh> Build(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
+    public static Dictionary<Vector3I,ArrayMesh> BuildMeshes(Dictionary<Vector3I,(Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> chunks)
     {
         Dictionary<Vector3I,ArrayMesh> arrayMeshes = new();
 

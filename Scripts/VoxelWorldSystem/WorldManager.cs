@@ -24,7 +24,7 @@ public partial class WorldManager : Node
 			data.Add(coordinate,(chunk, ChunkStorage.GetNeighborChunks(coordinate)));
 		}
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.Build(data);
+		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.BuildMeshes(data);
 
 		return arrayMeshes;
 	}
