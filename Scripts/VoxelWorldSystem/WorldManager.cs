@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class WorldManager : Node
 {
@@ -16,6 +17,7 @@ public partial class WorldManager : Node
 		_chunkWatcher.Start();
 	}
 
+	// TODO: Поменять чтобы не весь чанк соседний передавать, а только срез грани
 	private Dictionary<Vector3I,ArrayMesh> BuildMeshes(Dictionary<Vector3I,Chunk> addedChunks)
 	{
 		Dictionary<Vector3I, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> data = new(); 
@@ -42,17 +44,6 @@ public partial class WorldManager : Node
 		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
 
 		_chunkRender.AddMeshes(arrayMeshes);
-		
-		//edit neighbors chunks
-		_chunksToAdd.Clear();
-		foreach (Vector3I coordinate in coordinatesToAdd)
-		{
-			Dictionary<Vector3I, Chunk> chunkNeighbors = _chunkStorage.GetNeighborChunks(coordinate);
-			foreach((Vector3I chunkCoordinate, Chunk chunk) in chunkNeighbors)
-			{
-				_chunksToAdd.Add(chunkCoordinate,chunk);
-			}
-		}
 	}
 
 	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
@@ -62,12 +53,36 @@ public partial class WorldManager : Node
 		_chunkRender.RemoveMeshes(_chunksToRemove);
 	}
 
+		private void UpdateNeighborsMeshes(List<Vector3I> coordinates)
+	{
+		Dictionary<Vector3I,Chunk> chunks = new();
+
+		foreach (Vector3I coordinate in coordinates)
+		{
+			Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
+			foreach((Vector3I chunkCoordinate, Chunk chunk) in neighborChunks)
+			{
+				chunks.Add(chunkCoordinate,chunk);
+			}
+		}
+
+		_chunkRender.RemoveMeshes(chunks.Keys.ToList());
+
+		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(chunks);
+
+		_chunkRender.AddMeshes(arrayMeshes);
+	}
+
 	// TODO: Добавить обновление соседних затронутых чанков
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
 		CreateChunksAndMeshes(coordinatesToAdd);
+
+		UpdateNeighborsMeshes(coordinatesToAdd);
 		
 		RemoveChunksAndMeshes(coordinatesToRemove);
+
+		UpdateNeighborsMeshes(coordinatesToRemove);
 	}
 	public override void _Ready()
     {
