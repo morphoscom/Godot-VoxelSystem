@@ -2,26 +2,24 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public static class TerrainGenerator
+public class NoiseTerrainGenerator : ITerrainGenerate
 {
-	private static short _amplitude = 50;
-	private static short _offset = 50;
-	private static FastNoiseLite _fastNoiseLite = new();
-	private static RandomNumberGenerator _randomNumberGenerator = new();
-	private static int _seed = 0;
+	private short _amplitude = 50;
+	private short _offset = 50;
+	private FastNoiseLite _fastNoiseLite = new();
+	private RandomNumberGenerator _randomNumberGenerator = new();
+	private int _seed = 0;
 
 
-	public static void RandomizeNoiseSeed()
+	public void RandomizeNoiseSeed()
 	{
 		_randomNumberGenerator.Randomize();
 		_seed = (int)_randomNumberGenerator.Seed;
 		_fastNoiseLite.Seed = _seed;
 	}
 
-	public static Dictionary<Vector3I,Chunk> GenerateTerrainForChunks(Dictionary<Vector3I,Chunk> chunks)
+	public Dictionary<Vector3I,Chunk> GenerateTerrainForChunks(Dictionary<Vector3I,Chunk> chunks)
 	{
-		Dictionary<Vector3I,Chunk> newChunks = new();
-
 		foreach ((Vector3I coordinate,Chunk chunk) in chunks)
 		{
 			for (int x = 0; x < Chunk.SIZE;x++)
@@ -56,10 +54,8 @@ public static class TerrainGenerator
 					}
 				}
 			}
-
-			newChunks.Add(coordinate,chunk);
 		}
 
-		return newChunks;
+		return chunks;
 	}
 }

@@ -8,6 +8,7 @@ public partial class WorldManager : Node
 	private List<Vector3I> _chunksToRemove = new();
 	private ChunkTracker _chunkWatcher;
 	private ChunkRenderer _chunkRender;
+	private ITerrainGenerate _terrainGenerator;
 
 	public void StartInstruments()
 	{
@@ -32,7 +33,7 @@ public partial class WorldManager : Node
 	{
 		_chunksToAdd = ChunkStorage.CreateChunksFromVectors(coordinatesToAdd);
 
-		Dictionary<Vector3I,Chunk> addedChunks = TerrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
+		Dictionary<Vector3I,Chunk> addedChunks = _terrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
 
 		ChunkStorage.AddChunks(addedChunks);
 
@@ -61,6 +62,9 @@ public partial class WorldManager : Node
 		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
+
+		_terrainGenerator = new NoiseTerrainGenerator();
+		_terrainGenerator.RandomizeNoiseSeed();
 
 		StartInstruments();
     }
