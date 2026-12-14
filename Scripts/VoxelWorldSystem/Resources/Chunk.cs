@@ -18,9 +18,9 @@ public partial class Chunk
 
 	private int CoordinateToIndex(Vector3I coordinate)
 	{
-		if (coordinate.X < 0 && coordinate.X >= SIZE &&
-			coordinate.Y < 0 && coordinate.Y >= SIZE &&
-			coordinate.Z < 0 && coordinate.Z >= SIZE)
+		if (coordinate.X < 0 || coordinate.X >= SIZE ||
+			coordinate.Y < 0 || coordinate.Y >= SIZE ||
+			coordinate.Z < 0 || coordinate.Z >= SIZE)
 		{
 			throw new ArgumentNullException(nameof(coordinate));
 		}
