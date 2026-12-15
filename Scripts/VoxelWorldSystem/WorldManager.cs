@@ -1,7 +1,7 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Linq; // Linq нужно убрать после TODO
+using System.Diagnostics;
 
 public partial class WorldManager : Node
 {
@@ -17,7 +17,7 @@ public partial class WorldManager : Node
 		_chunkWatcher.Start();
 	}
 
-	// TODO: Поменять чтобы не весь чанк соседний передавать, а только срез грани
+	// TODO: Поменять чтобы не весь чанк соседний передавать, а только срез грани [-]
 	private Dictionary<Vector3I,ArrayMesh> BuildMeshes(Dictionary<Vector3I,Chunk> addedChunks)
 	{
 		Dictionary<Vector3I, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> data = new(); 
@@ -53,7 +53,9 @@ public partial class WorldManager : Node
 		_chunkRender.RemoveMeshes(_chunksToRemove);
 	}
 
-		private void UpdateNeighborsMeshes(List<Vector3I> coordinates)
+
+	// TODO: Убрать ToList() заменив словарь на IEnurable [-]
+	private void UpdateNeighborsMeshes(List<Vector3I> coordinates)
 	{
 		Dictionary<Vector3I,Chunk> chunks = new();
 
@@ -73,7 +75,7 @@ public partial class WorldManager : Node
 		_chunkRender.AddMeshes(arrayMeshes);
 	}
 
-	// TODO: Добавить обновление соседних затронутых чанков
+	// TODO: Добавить обновление соседних затронутых чанков [-]
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
 		CreateChunksAndMeshes(coordinatesToAdd);
