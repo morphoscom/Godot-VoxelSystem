@@ -78,7 +78,11 @@ public partial class WorldManager : Node
 	// TODO: Добавить обновление соседних затронутых чанков [-]
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
+		Stopwatch stopwatch = new();
+
 		CreateChunksAndMeshes(coordinatesToAdd);
+
+		GD.Print($"СreateChunkAndMeshes: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
 
 		UpdateNeighborsMeshes(coordinatesToAdd);
 		
