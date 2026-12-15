@@ -91,7 +91,7 @@ public partial class WorldManager : Node
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
-		_terrainGenerator = new NoiseTerrainGenerator();
+		_terrainGenerator = new FlatTerrainGenerator();
 		_terrainGenerator.RandomizeNoiseSeed();
 
 		_chunkStorage = new ChunkStorage();
