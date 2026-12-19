@@ -39,3 +39,30 @@ script = ExtResource("2_feb5d")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1166612645]
 transform = Transform3D(0.49999997, 0.75, -0.4330127, 0, 0.49999997, 0.8660254, 0.86602545, -0.43301266, 0.24999997, 0, 0, 0)
 shadow_enabled = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=62757047]
+
+[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer" unique_id=533918749]
+offset_right = 408.0
+offset_bottom = 438.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanelContainer" unique_id=2087139311]
+layout_mode = 2
+
+[node name="Label (FPS)" type="Label" parent="CanvasLayer/PanelContainer/VBoxContainer" unique_id=377417992]
+layout_mode = 2
+text = "FPS: "
+
+[node name="Label (ChunkGeneration)" type="Label" parent="CanvasLayer/PanelContainer/VBoxContainer" unique_id=21501357]
+layout_mode = 2
+text = "ChunkGeneration"
+horizontal_alignment = 1
+
+[node name="Label (ChunksRadius)" type="Label" parent="CanvasLayer/PanelContainer/VBoxContainer" unique_id=2015146635]
+layout_mode = 2
+
+[node name="Label (ChunkCount)" type="Label" parent="CanvasLayer/PanelContainer/VBoxContainer" unique_id=782757755]
+layout_mode = 2
+
+[node name="Label (GenerationTime)" type="Label" parent="CanvasLayer/PanelContainer/VBoxContainer" unique_id=278457715]
+layout_mode = 2
