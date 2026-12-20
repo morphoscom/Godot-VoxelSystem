@@ -8,7 +8,7 @@ public partial class ChunkRenderer : StaticBody3D
         VertexColorUseAsAlbedo = true
     };
 
-    public void AddMeshe(ArrayMesh arrayMesh, Vector3I coordinate)
+    public void AddMesh(ArrayMesh arrayMesh, Vector3I coordinate)
     {
         MeshInstance3D meshInstance3D = new();
         meshInstance3D.Mesh = arrayMesh;

@@ -22,18 +22,19 @@ public partial class WorldManager : Node
 	// добавить генерация сида
 	//....
 
-	private void UpdateNeighborMeshes(Vector3I coordinate, ChunkMesher chunkMesher)
+	private void UpdateNeighborMesh(Vector3I coordinate)
 	{
 		Chunk chunk = _chunkStorage.GetChunk(coordinate); 
 
 		_chunkRender.RemoveMeshe(coordinate);
 
-		ArrayMesh neighborArrayMesh = chunkMesher.BuildMeshe(chunk, coordinate, _chunkStorage.GetChunk);
+		ChunkMesher chunkMesher = new();
+		ArrayMesh neighborArrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
 
-		_chunkRender.AddMeshe(neighborArrayMesh, coordinate);
+		_chunkRender.AddMesh(neighborArrayMesh, coordinate);
 	}
 
-	private void CreateChunkAndMeshe(List<Vector3I> coordinatesToAdd)
+	private void CreateChunkAndMesh(List<Vector3I> coordinatesToAdd)
 	{
 		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
@@ -42,18 +43,18 @@ public partial class WorldManager : Node
 			_chunkStorage.AddChunk(chunk, coordinate);
 
 			ChunkMesher chunkMesher = new();
-			ArrayMesh arrayMesh = chunkMesher.BuildMeshe(chunk, coordinate, _chunkStorage.GetChunk);
+			ArrayMesh arrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
 
 			foreach (Vector3I neighborCoordinate in chunkMesher.GetNeighborsCoordinates())
 			{
-				UpdateNeighborMeshes(neighborCoordinate, chunkMesher);
+				UpdateNeighborMesh(neighborCoordinate);
 			}
 
-			_chunkRender.AddMeshe(arrayMesh, coordinate);
+			_chunkRender.AddMesh(arrayMesh, coordinate);
 		}
 	}
 
-	private void RemoveChunkAndMeshe(List<Vector3I> coordinatesToRemove)
+	private void RemoveChunkAndMesh(List<Vector3I> coordinatesToRemove)
 	{
 		foreach (Vector3I coordinate in coordinatesToRemove)
 		{
@@ -66,9 +67,9 @@ public partial class WorldManager : Node
 	// TODO: Добавить обновление соседних затронутых чанков
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
-		CreateChunkAndMeshe(coordinatesToAdd);
+		CreateChunkAndMesh(coordinatesToAdd);
 		
-		RemoveChunkAndMeshe(coordinatesToRemove);
+		RemoveChunkAndMesh(coordinatesToRemove);
 	}
 	public override void _Ready()
     {

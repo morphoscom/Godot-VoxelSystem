@@ -75,7 +75,7 @@ public class ChunkMesher
 
     // TODO:    Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
     //          Также распелить на методы
-    public ArrayMesh BuildMeshe(Chunk chunk, Vector3I coordinate, Func<Vector3I ,Chunk> GetChunk)
+    public ArrayMesh BuildMesh(Chunk chunk, Vector3I coordinate, Func<Vector3I ,Chunk> GetChunk)
     {
         ArgumentNullException.ThrowIfNull(chunk);
 
