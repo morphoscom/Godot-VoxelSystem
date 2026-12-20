@@ -1,3 +1,37 @@
-# Godot 4+ specific ignores
+# Godot generated files
 .godot/
-/android/
+.import/
+.export/
+android/
+
+# Build output
+bin/
+obj/
+[Bb]uild/
+[Bb]uilds/
+publish/
+
+# C# / .NET
+*.dll
+*.pdb
+*.mdb
+*.cache
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
