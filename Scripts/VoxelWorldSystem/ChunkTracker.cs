@@ -12,8 +12,6 @@ public partial class ChunkTracker : Node
 	private bool isOn = false;
 	private Vector3I _targetCoordinate;
 	private HashSet<Vector3I> _visibleCoordinates = new();
-	private List<Vector3I> _coordinatesToAdd = new();
-	private List<Vector3I> _coordinatesToRemove = new();
 	private bool isInit = false;
 
 	public void Start()
@@ -28,6 +26,9 @@ public partial class ChunkTracker : Node
 
 	private void TargetChunkCoordinateChanged()
 	{
+		List<Vector3I> _coordinatesToAdd = new();
+		List<Vector3I> _coordinatesToRemove = new();
+
 		HashSet<Vector3I> newVisibleCoordinates = new();
 
 		for(int coordX = _targetCoordinate.X - Radius; coordX <= _targetCoordinate.X + Radius; coordX++)
@@ -69,9 +70,6 @@ public partial class ChunkTracker : Node
 		_visibleCoordinates = newVisibleCoordinates;
 		
 		CoordinatesChanged?.Invoke(_coordinatesToAdd,_coordinatesToRemove);
-
-		_coordinatesToAdd.Clear();
-		_coordinatesToRemove.Clear();
 	}
 
     public override void _Ready()

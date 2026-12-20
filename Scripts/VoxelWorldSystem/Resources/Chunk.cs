@@ -1,10 +1,12 @@
 using Godot;
 using System;
 
-public partial class Chunk
+public class Chunk
 {
-	public const byte SIZE = 16; 
+	public const byte SIZE = 16;
+	public static readonly Vector3I[] CHUNK_FACES = {Vector3I.Right,Vector3I.Left,Vector3I.Up,Vector3I.Down,Vector3I.Forward,Vector3I.Back}; 
 	private Voxel[] _voxels = new Voxel[SIZE * SIZE * SIZE];
+
 	public Voxel GetVoxel(Vector3I coordinate)
 	{
 		return _voxels[CoordinateToIndex(coordinate)];
@@ -16,7 +18,13 @@ public partial class Chunk
 		_voxels[CoordinateToIndex(coordinate)] = voxel;
 	}
 
-	private int CoordinateToIndex(Vector3I coordinate)
+	// Возможно перенести в новый соответсвующий класс с методами инструментами
+	public static Vector3I ConvertToVoxelPos(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
+	{
+		return ChunkStorage.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
+	}
+
+	private static int CoordinateToIndex(Vector3I coordinate)
 	{
 		if (coordinate.X < 0 || coordinate.X >= SIZE ||
 			coordinate.Y < 0 || coordinate.Y >= SIZE ||
@@ -28,11 +36,5 @@ public partial class Chunk
 		{
 			return coordinate.X + SIZE * (coordinate.Y + SIZE * coordinate.Z);
 		}
-	}
-
-	// Возможно перенести в новый соответсвующий класс с методами инструментами
-	public static Vector3I ConvertToVoxelPos(Vector3I chunkCoordinate, Vector3I voxelCoordinate)
-	{
-		return ChunkStorage.ConvertToChunkPos(chunkCoordinate) + voxelCoordinate;
 	}
 }

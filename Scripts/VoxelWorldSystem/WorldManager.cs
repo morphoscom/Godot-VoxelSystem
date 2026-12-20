@@ -9,80 +9,66 @@ public partial class WorldManager : Node
 	private List<Vector3I> _chunksToRemove = new();
 	private ChunkTracker _chunkWatcher;
 	private ChunkRenderer _chunkRender;
-	private ITerrainGenerate _terrainGenerator;
+	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
+	private RandomNumberGenerator _randomNumberGenerator = new();
+	private int _seed;
 
 	public void StartInstruments()
 	{
 		_chunkWatcher.Start();
 	}
 
-	// TODO: Поменять чтобы не весь чанк соседний передавать, а только срез грани
-	private Dictionary<Vector3I,ArrayMesh> BuildMeshes(Dictionary<Vector3I,Chunk> addedChunks)
-	{
-		Dictionary<Vector3I, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> data = new(); 
+	// добавить генерация сида
+	//....
 
-		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
+	private void UpdateNeighborMeshes(Vector3I coordinate, ChunkMesher chunkMesher)
+	{
+		Chunk chunk = _chunkStorage.GetChunk(coordinate); 
+
+		_chunkRender.RemoveMeshe(coordinate);
+
+		ArrayMesh neighborArrayMesh = chunkMesher.BuildMeshe(chunk, coordinate, _chunkStorage.GetChunk);
+
+		_chunkRender.AddMeshe(neighborArrayMesh, coordinate);
+	}
+
+	private void CreateChunkAndMeshe(List<Vector3I> coordinatesToAdd)
+	{
+		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
-			data.Add(coordinate,(chunk, _chunkStorage.GetNeighborChunks(coordinate)));
-		}
+			Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.BuildMeshes(data);
+			_chunkStorage.AddChunk(chunk, coordinate);
 
-		return arrayMeshes;
-	}
+			ChunkMesher chunkMesher = new();
+			ArrayMesh arrayMesh = chunkMesher.BuildMeshe(chunk, coordinate, _chunkStorage.GetChunk);
 
-	private void CreateChunksAndMeshes(List<Vector3I> coordinatesToAdd)
-	{
-
-		_chunksToAdd = _chunkStorage.CreateChunksFromVectors(coordinatesToAdd);
-
-		Dictionary<Vector3I,Chunk> addedChunks = _terrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
-
-		_chunkStorage.AddChunks(addedChunks);
-
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
-
-		_chunkRender.AddMeshes(arrayMeshes);
-	}
-
-	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
-	{
-		_chunksToRemove = _chunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
-
-		_chunkRender.RemoveMeshes(_chunksToRemove);
-	}
-
-		private void UpdateNeighborsMeshes(List<Vector3I> coordinates)
-	{
-		Dictionary<Vector3I,Chunk> chunks = new();
-
-		foreach (Vector3I coordinate in coordinates)
-		{
-			Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
-			foreach((Vector3I chunkCoordinate, Chunk chunk) in neighborChunks)
+			foreach (Vector3I neighborCoordinate in chunkMesher.GetNeighborsCoordinates())
 			{
-				chunks.TryAdd(chunkCoordinate,chunk);
+				UpdateNeighborMeshes(neighborCoordinate, chunkMesher);
 			}
+
+			_chunkRender.AddMeshe(arrayMesh, coordinate);
 		}
+	}
 
-		_chunkRender.RemoveMeshes(chunks.Keys.ToList());
+	private void RemoveChunkAndMeshe(List<Vector3I> coordinatesToRemove)
+	{
+		foreach (Vector3I coordinate in coordinatesToRemove)
+		{
+			_chunkStorage.RemoveChunk(coordinate);
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(chunks);
-
-		_chunkRender.AddMeshes(arrayMeshes);
+			_chunkRender.RemoveMeshe(coordinate);
+		}
 	}
 
 	// TODO: Добавить обновление соседних затронутых чанков
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
-		CreateChunksAndMeshes(coordinatesToAdd);
-
-		UpdateNeighborsMeshes(coordinatesToAdd);
+		CreateChunkAndMeshe(coordinatesToAdd);
 		
-		RemoveChunksAndMeshes(coordinatesToRemove);
-
-		UpdateNeighborsMeshes(coordinatesToRemove);
+		RemoveChunkAndMeshe(coordinatesToRemove);
 	}
 	public override void _Ready()
     {
@@ -92,7 +78,6 @@ public partial class WorldManager : Node
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
 		_terrainGenerator = new FlatTerrainGenerator();
-		_terrainGenerator.RandomizeNoiseSeed();
 
 		_chunkStorage = new ChunkStorage();
 
