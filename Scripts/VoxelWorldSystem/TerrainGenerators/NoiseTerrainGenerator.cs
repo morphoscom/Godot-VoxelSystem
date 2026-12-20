@@ -8,8 +8,9 @@ public class NoiseTerrainGenerator : IGenerateChunk
 	private short _offset = 50;
 	private FastNoiseLite _fastNoiseLite = new();
 
-	public Chunk GenerateChunk(Vector3I coordinate, int seed)
+	public Chunk GenerateChunk(Vector3I coordinate, ulong seed)
 	{
+		_fastNoiseLite.Seed = (int)seed;
 		Chunk chunk = new();
 
 		for (int x = 0; x < Chunk.SIZE;x++)

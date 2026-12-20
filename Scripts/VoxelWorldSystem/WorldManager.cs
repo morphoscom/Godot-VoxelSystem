@@ -12,13 +12,13 @@ public partial class WorldManager : Node
 	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
 	private RandomNumberGenerator _randomNumberGenerator = new();
-	private int _seed;
+	private ulong _seed;
 
-	public void StartInstruments()
+	private void GenerateSeed()
 	{
-		_chunkTracker.Start();
+		_randomNumberGenerator.Randomize();
+		_seed = _randomNumberGenerator.Seed;
 	}
-
 	// добавить генерация сида
 	//....
 
@@ -79,9 +79,10 @@ public partial class WorldManager : Node
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
 		_terrainGenerator = new FlatTerrainGenerator();
+		GenerateSeed();
 
 		_chunkStorage = new ChunkStorage();
 
-		StartInstruments();
+		_chunkTracker.Start();
     }
 }
