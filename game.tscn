@@ -24,7 +24,7 @@ script = ExtResource("1_feb5d")
 script = ExtResource("1_e2o6t")
 target = NodePath("../Camera3D")
 
-[node name="ChunkRender" type="StaticBody3D" parent="." unique_id=268128733]
+[node name="ChunkRenderer" type="StaticBody3D" parent="." unique_id=268128733]
 script = ExtResource("4_fc0e3")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=746198667]
