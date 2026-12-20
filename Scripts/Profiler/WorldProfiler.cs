@@ -78,8 +78,15 @@ public class WorldProfiler
 		return statistic.Count;
 	}
 
-	///...
+	public double GetPercentileTime(string name, double percentile)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0;
 
+		return statistic.GetPercentile(percentile);
+	}
+
+	/*
 	public double GetStopWatchValue(string name)
 	{
 		if (!_stopWatches.TryGetValue(name, out Stopwatch stopwatch))
@@ -100,4 +107,5 @@ public class WorldProfiler
 		
 		return value;
 	}
+	*/
 }

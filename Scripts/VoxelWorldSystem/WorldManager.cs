@@ -81,7 +81,7 @@ public partial class WorldManager : Node
 			args =>
 			{
 				_chunkTracker.Start();
-				return "ChunkTracker stopped.";
+				return "ChunkTracker started.";
 			},
 			"Stops ChunkTracker",
 			"chunks_stop"
@@ -118,6 +118,9 @@ public partial class WorldManager : Node
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
 			() => _worldProfiler.GetAverageTime("ChunkGeneration"));
+			
+		DebugScreen.Instance?.Watch("Chunk Generation | P95 (ms)",
+			() => _worldProfiler.GetPercentileTime("ChunkGeneration", 95));
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Count",
 			() => _worldProfiler.GetCount("ChunkGeneration"));
