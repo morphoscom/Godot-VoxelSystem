@@ -7,7 +7,7 @@ using Profiler;
 public partial class WorldManager : Node
 {
 	private ChunkTracker _chunkTracker;
-	private ChunkRenderer _chunkRender;
+	private ChunkRenderer _chunkRenderer;
 	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
 	private WorldProfiler _worldProfiler;
@@ -29,10 +29,11 @@ public partial class WorldManager : Node
 		ChunkMesher chunkMesher = new();
 		ArrayMesh neighborArrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
 
-		_chunkRender.UpdateMesh(neighborArrayMesh, coordinate);
+		_chunkRenderer.UpdateMesh(neighborArrayMesh, coordinate);
 	}
 
 	// Сократить переберение вокселей до одного раза, а не два в генерации и построении меша [-]
+	/*
 	private void CreateChunkAndMesh(List<Vector3I> coordinatesToAdd)
 	{
 		foreach (Vector3I coordinate in coordinatesToAdd)
@@ -52,13 +53,14 @@ public partial class WorldManager : Node
 				UpdateNeighborMesh(neighborCoordinate);
 			}
 
-			_chunkRender.AddMesh(arrayMesh, coordinate);
+			_chunkRenderer.AddMesh(arrayMesh, coordinate);
 			///////////////////////// Body /////////////////////////
 
 			_worldProfiler.StopStopWatch($"ChunkGeneration");
 			_worldProfiler.DrawChunkBox($"ChunkGeneration", coordinate);
 		}
 	}
+	*/
 
 	private void RemoveChunkAndMesh(List<Vector3I> coordinatesToRemove)
 	{
@@ -66,7 +68,7 @@ public partial class WorldManager : Node
 		{
 			_chunkStorage.RemoveChunk(coordinate);
 
-			_chunkRender.RemoveMesh(coordinate);
+			_chunkRenderer.RemoveMesh(coordinate);
 		}
 	}
 
@@ -81,6 +83,22 @@ public partial class WorldManager : Node
 		
 		RemoveChunkAndMesh(coordinatesToRemove);
 	}
+
+	private void OnChunkGenerated(Chunk chunk, Vector3I coordinate)
+	{
+		_chunkStorage.AddChunk(chunk, coordinate);
+
+		ChunkMesher chunkMesher = new();
+		ArrayMesh arrayMesh = chunkMesher.BuildMesh(chunk,coordinate, _chunkStorage.GetChunk);
+
+		foreach (Vector3I neighborCoordinate in chunkMesher.GetNeighborsCoordinates())
+		{
+			UpdateNeighborMesh(neighborCoordinate);
+		}
+
+		_chunkRenderer.AddMesh(arrayMesh,coordinate);
+	}
+
 	public override void _Ready()
     {
         _chunkTracker = GetNode<ChunkTracker>("ChunkWatcher");
@@ -108,7 +126,7 @@ public partial class WorldManager : Node
 			"chunk_tracker_stop"
 		);
 
-		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
+		_chunkRenderer = GetNode<ChunkRenderer>("ChunkRenderer");
 
 		_terrainGenerator = new FlatTerrainGenerator();
 		GenerateSeed();
@@ -158,6 +176,7 @@ public partial class WorldManager : Node
 		);
 
 		_chunkTaskScheduler = new ChunkTaskScheduler(_terrainGenerator, _seed);
+		_chunkTaskScheduler.ChunkGenerated += OnChunkGenerated;
 
 		_chunkTracker.Start();
     }

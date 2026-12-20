@@ -11,7 +11,7 @@ public class ChunkTaskScheduler
 		public Task<Chunk> Task;
 	}
 
-	public event Action<Vector3I, Chunk> ChunkGenerated;
+	public event Action<Chunk, Vector3I> ChunkGenerated;
 
 	private int _maxConcurrentTasks = 2;
 	// pending - в ожидании 
@@ -54,7 +54,7 @@ public class ChunkTaskScheduler
 			else
 			{
 				Chunk chunk = task.Result;
-				ChunkGenerated?.Invoke(coordinate, chunk);
+				ChunkGenerated?.Invoke(chunk, coordinate);
 			}
 
 			_runningTasks.RemoveAt(i);
