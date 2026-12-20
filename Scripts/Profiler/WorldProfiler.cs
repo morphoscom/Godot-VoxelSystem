@@ -5,6 +5,7 @@ namespace Profiler;
 public class WorldProfiler
 {
 	private readonly Dictionary<string, Stopwatch> _stopWatches = new();
+	private readonly Dictionary<string, ProfilerStatistics> _statistics = new();
 
 	public void StartStopWatch(string name)
 	{
@@ -14,6 +15,11 @@ public class WorldProfiler
 		}
 		else
 		{
+			if (!_statistics.TryGetValue(name, out ProfilerStatistics statistics))
+			{
+				_statistics.Add(name, new ProfilerStatistics());	
+			}
+
 			stopwatch = Stopwatch.StartNew();
 			_stopWatches.Add(name,stopwatch);
 		}
@@ -25,7 +31,18 @@ public class WorldProfiler
 			return;
 
 		stopwatch.Stop();
+
+		if (!_statistics.TryGetValue(name,out ProfilerStatistics statistic))
+			return;
+
+		statistic.AddMeasurement(stopwatch.Elapsed.TotalMilliseconds);
 	}
+
+
+
+
+
+	///...
 
 	public double GetStopWatchValue(string name)
 	{
