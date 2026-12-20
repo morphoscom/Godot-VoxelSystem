@@ -1,12 +1,6 @@
 using Godot;
-using System;
-using System.Collections.Generic;
-
 public partial class FlatTerrainGenerator : IGenerateChunk
 {
-	private short _amplitude = 50;
-	private short _offset = 50;
-
 	public Chunk GenerateChunk(Vector3I coordinate, ulong seed)
 	{
 		Chunk chunk = new();

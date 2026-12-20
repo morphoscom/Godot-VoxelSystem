@@ -1,7 +1,5 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 public partial class WorldManager : Node
 {
@@ -19,8 +17,6 @@ public partial class WorldManager : Node
 		_randomNumberGenerator.Randomize();
 		_seed = _randomNumberGenerator.Seed;
 	}
-	// добавить генерация сида
-	//....
 
 	private void UpdateNeighborMesh(Vector3I coordinate)
 	{

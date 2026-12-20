@@ -1,6 +1,3 @@
-using Godot;
-using System;
-
 public struct Voxel
 {
 	public VoxelTypeEnum Type;
