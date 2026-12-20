@@ -1,7 +1,8 @@
 using Godot;
 using GodotAdvancedLogger.addons.godot_advanced_logger.core.ui;
 using System.Collections.Generic;
-using System.Diagnostics;
+
+using Profiler;
 
 public partial class WorldManager : Node
 {
@@ -75,6 +76,28 @@ public partial class WorldManager : Node
         _chunkTracker = GetNode<ChunkTracker>("ChunkWatcher");
 		_chunkTracker.CoordinatesChanged += OnCoordinatesChanged;
 
+		DebugConsole.Register(
+			"chunk_tracker_start",
+			args =>
+			{
+				_chunkTracker.Start();
+				return "ChunkTracker stopped.";
+			},
+			"Stops ChunkTracker",
+			"chunks_stop"
+		);
+
+		DebugConsole.Register(
+			"chunk_tracker_stop",
+			args =>
+			{
+				_chunkTracker.Stop();
+				return "ChunkTracker stopped.";
+			},
+			"Stops ChunkTracker",
+			"chunks_stop"
+		);
+
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
 		_terrainGenerator = new FlatTerrainGenerator();
@@ -83,7 +106,21 @@ public partial class WorldManager : Node
 		_chunkStorage = new ChunkStorage();
 
 		_worldProfiler = new WorldProfiler();
-		DebugScreen.Instance?.Watch("ChunkGeneration (ms)", () => $"{_worldProfiler.GetStopWatchValue("ChunkGeneration"):F2}");
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Total (ms)",
+			() => _worldProfiler.GetTotalTime("ChunkGeneration"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Min (ms)",
+			() => _worldProfiler.GetMinTime("ChunkGeneration"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Max (ms)",
+			() => _worldProfiler.GetMaxTime("ChunkGeneration"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
+			() => _worldProfiler.GetAverageTime("ChunkGeneration"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Count",
+			() => _worldProfiler.GetCount("ChunkGeneration"));
 
 		_chunkTracker.Start();
     }
