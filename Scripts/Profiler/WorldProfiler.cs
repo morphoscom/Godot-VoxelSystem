@@ -7,7 +7,7 @@ public class WorldProfiler
 {
 	private readonly Dictionary<string, Stopwatch> _stopWatches = new();
 	private readonly Dictionary<string, ProfilerStatistics> _statistics = new();
-	bool isDrawDebug = false;
+	bool isDrawDebug = true;
 
 	public void StartStopWatch(string name)
 	{
@@ -125,7 +125,7 @@ public class WorldProfiler
 		}
 
 		DebugDraw3D.DrawBox(ChunkStorage.ConvertToChunkPos(coordinate),	Quaternion.Identity,
-							new Vector3(16, 16, 16), color, false, 10.0F);
+							new Vector3(15.9F, 15.9F, 15.9F), color, false, 3.0F);
 	}
 
 	/*

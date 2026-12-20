@@ -20,6 +20,7 @@ public partial class WorldManager : Node
 		_seed = _randomNumberGenerator.Seed;
 	}
 
+	// проходиться только по бокову срезу чанка чтобы обновить соседний чанк [-]
 	private void UpdateNeighborMesh(Vector3I coordinate)
 	{
 		Chunk chunk = _chunkStorage.GetChunk(coordinate); 
@@ -30,12 +31,14 @@ public partial class WorldManager : Node
 		_chunkRender.UpdateMesh(neighborArrayMesh, coordinate);
 	}
 
+	// Сократить переберение вокселей до одного раза, а не два в генерации и построении меша [-]
 	private void CreateChunkAndMesh(List<Vector3I> coordinatesToAdd)
 	{
 		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
 			_worldProfiler.StartStopWatch($"ChunkGeneration");
 
+			///////////////////////// Body /////////////////////////
 			Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
 
 			_chunkStorage.AddChunk(chunk, coordinate);
@@ -49,6 +52,7 @@ public partial class WorldManager : Node
 			}
 
 			_chunkRender.AddMesh(arrayMesh, coordinate);
+			///////////////////////// Body /////////////////////////
 
 			_worldProfiler.StopStopWatch($"ChunkGeneration");
 			_worldProfiler.DrawChunkBox($"ChunkGeneration", coordinate);
@@ -100,7 +104,7 @@ public partial class WorldManager : Node
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
-		_terrainGenerator = new FlatTerrainGenerator();
+		_terrainGenerator = new NoiseTerrainGenerator();
 		GenerateSeed();
 
 		_chunkStorage = new ChunkStorage();
@@ -108,22 +112,22 @@ public partial class WorldManager : Node
 		_worldProfiler = new WorldProfiler();
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Total (ms)",
-			() => _worldProfiler.GetTotalTime("ChunkGeneration"));
+			() => _worldProfiler.GetTotalTime("ChunkGeneration").ToString("F2"));
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Min (ms)",
-			() => _worldProfiler.GetMinTime("ChunkGeneration"));
+			() => _worldProfiler.GetMinTime("ChunkGeneration").ToString("F2"));
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Max (ms)",
-			() => _worldProfiler.GetMaxTime("ChunkGeneration"));
+			() => _worldProfiler.GetMaxTime("ChunkGeneration").ToString("F2"));
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
-			() => _worldProfiler.GetAverageTime("ChunkGeneration"));
+			() => _worldProfiler.GetAverageTime("ChunkGeneration").ToString("F2"));
 			
 		DebugScreen.Instance?.Watch("Chunk Generation | P95 (ms)",
-			() => _worldProfiler.GetPercentileTime("ChunkGeneration", 95));
+			() => _worldProfiler.GetPercentileTime("ChunkGeneration", 95).ToString("F2"));
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Count",
-			() => _worldProfiler.GetCount("ChunkGeneration"));
+			() => _worldProfiler.GetCount("ChunkGeneration").ToString("F2"));
 
 		DebugConsole.Register(
 			"draw_debug_on",
