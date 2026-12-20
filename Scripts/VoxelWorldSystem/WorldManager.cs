@@ -1,5 +1,7 @@
 using Godot;
+using GodotAdvancedLogger.addons.godot_advanced_logger.core.ui;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 public partial class WorldManager : Node
 {
@@ -7,6 +9,7 @@ public partial class WorldManager : Node
 	private ChunkRenderer _chunkRender;
 	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
+	private WorldProfiler _worldProfiler;
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private ulong _seed;
 
@@ -30,6 +33,8 @@ public partial class WorldManager : Node
 	{
 		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
+			_worldProfiler.StartStopWatch($"ChunkGeneration");
+
 			Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
 
 			_chunkStorage.AddChunk(chunk, coordinate);
@@ -43,6 +48,8 @@ public partial class WorldManager : Node
 			}
 
 			_chunkRender.AddMesh(arrayMesh, coordinate);
+
+			_worldProfiler.StopStopWatch($"ChunkGeneration");
 		}
 	}
 
@@ -56,7 +63,7 @@ public partial class WorldManager : Node
 		}
 	}
 
-	// TODO: Добавить обновление соседних затронутых чанков
+	// TODO: Добавить обновление соседних затронутых чанков [+]
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
 		CreateChunkAndMesh(coordinatesToAdd);
@@ -74,6 +81,9 @@ public partial class WorldManager : Node
 		GenerateSeed();
 
 		_chunkStorage = new ChunkStorage();
+
+		_worldProfiler = new WorldProfiler();
+		DebugScreen.Instance?.Watch("ChunkGeneration (ms)", () => $"{_worldProfiler.GetStopWatchValue("ChunkGeneration"):F2}");
 
 		_chunkTracker.Start();
     }
