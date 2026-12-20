@@ -1,6 +1,3 @@
-using Godot;
-using System;
-
 public enum VoxelTypeEnum : ushort
 {
 	Air,

@@ -1,101 +1,82 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 public partial class WorldManager : Node
 {
-	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
-	private List<Vector3I> _chunksToRemove = new();
-	private ChunkTracker _chunkWatcher;
+	private ChunkTracker _chunkTracker;
 	private ChunkRenderer _chunkRender;
-	private ITerrainGenerate _terrainGenerator;
+	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
+	private RandomNumberGenerator _randomNumberGenerator = new();
+	private ulong _seed;
 
-	public void StartInstruments()
+	private void GenerateSeed()
 	{
-		_chunkWatcher.Start();
+		_randomNumberGenerator.Randomize();
+		_seed = _randomNumberGenerator.Seed;
 	}
 
-	// TODO: Поменять чтобы не весь чанк соседний передавать, а только срез грани
-	private Dictionary<Vector3I,ArrayMesh> BuildMeshes(Dictionary<Vector3I,Chunk> addedChunks)
+	private void UpdateNeighborMesh(Vector3I coordinate)
 	{
-		Dictionary<Vector3I, (Chunk originChunk, Dictionary<Vector3I,Chunk> neighborChunks)> data = new(); 
+		Chunk chunk = _chunkStorage.GetChunk(coordinate); 
 
-		foreach ((Vector3I coordinate, Chunk chunk) in addedChunks)
+		_chunkRender.RemoveMeshe(coordinate);
+
+		ChunkMesher chunkMesher = new();
+		ArrayMesh neighborArrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
+
+		_chunkRender.AddMesh(neighborArrayMesh, coordinate);
+	}
+
+	private void CreateChunkAndMesh(List<Vector3I> coordinatesToAdd)
+	{
+		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
-			data.Add(coordinate,(chunk, _chunkStorage.GetNeighborChunks(coordinate)));
-		}
+			Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = ChunkMesher.BuildMeshes(data);
+			_chunkStorage.AddChunk(chunk, coordinate);
 
-		return arrayMeshes;
-	}
+			ChunkMesher chunkMesher = new();
+			ArrayMesh arrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
 
-	private void CreateChunksAndMeshes(List<Vector3I> coordinatesToAdd)
-	{
-
-		_chunksToAdd = _chunkStorage.CreateChunksFromVectors(coordinatesToAdd);
-
-		Dictionary<Vector3I,Chunk> addedChunks = _terrainGenerator.GenerateTerrainForChunks(_chunksToAdd);
-
-		_chunkStorage.AddChunks(addedChunks);
-
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(addedChunks);
-
-		_chunkRender.AddMeshes(arrayMeshes);
-	}
-
-	private void RemoveChunksAndMeshes(List<Vector3I> coordinatesToRemove)
-	{
-		_chunksToRemove = _chunkStorage.RemoveChunksFromVectors(coordinatesToRemove);
-
-		_chunkRender.RemoveMeshes(_chunksToRemove);
-	}
-
-		private void UpdateNeighborsMeshes(List<Vector3I> coordinates)
-	{
-		Dictionary<Vector3I,Chunk> chunks = new();
-
-		foreach (Vector3I coordinate in coordinates)
-		{
-			Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
-			foreach((Vector3I chunkCoordinate, Chunk chunk) in neighborChunks)
+			foreach (Vector3I neighborCoordinate in chunkMesher.GetNeighborsCoordinates())
 			{
-				chunks.TryAdd(chunkCoordinate,chunk);
+				UpdateNeighborMesh(neighborCoordinate);
 			}
+
+			_chunkRender.AddMesh(arrayMesh, coordinate);
 		}
+	}
 
-		_chunkRender.RemoveMeshes(chunks.Keys.ToList());
+	private void RemoveChunkAndMesh(List<Vector3I> coordinatesToRemove)
+	{
+		foreach (Vector3I coordinate in coordinatesToRemove)
+		{
+			_chunkStorage.RemoveChunk(coordinate);
 
-		Dictionary<Vector3I,ArrayMesh> arrayMeshes = BuildMeshes(chunks);
-
-		_chunkRender.AddMeshes(arrayMeshes);
+			_chunkRender.RemoveMeshe(coordinate);
+		}
 	}
 
 	// TODO: Добавить обновление соседних затронутых чанков
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
-		CreateChunksAndMeshes(coordinatesToAdd);
-
-		UpdateNeighborsMeshes(coordinatesToAdd);
+		CreateChunkAndMesh(coordinatesToAdd);
 		
-		RemoveChunksAndMeshes(coordinatesToRemove);
-
-		UpdateNeighborsMeshes(coordinatesToRemove);
+		RemoveChunkAndMesh(coordinatesToRemove);
 	}
 	public override void _Ready()
     {
-        _chunkWatcher = GetNode<ChunkTracker>("ChunkWatcher");
-		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
+        _chunkTracker = GetNode<ChunkTracker>("ChunkWatcher");
+		_chunkTracker.CoordinatesChanged += OnCoordinatesChanged;
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
 		_terrainGenerator = new FlatTerrainGenerator();
-		_terrainGenerator.RandomizeNoiseSeed();
+		GenerateSeed();
 
 		_chunkStorage = new ChunkStorage();
 
-		StartInstruments();
+		_chunkTracker.Start();
     }
 }
