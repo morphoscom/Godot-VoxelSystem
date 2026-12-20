@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 
+namespace Profiler;
 public class WorldProfiler
 {
 	private readonly Dictionary<string, Stopwatch> _stopWatches = new();
