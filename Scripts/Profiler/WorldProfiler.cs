@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using Godot;
 
 namespace Profiler;
 public class WorldProfiler
 {
 	private readonly Dictionary<string, Stopwatch> _stopWatches = new();
 	private readonly Dictionary<string, ProfilerStatistics> _statistics = new();
+	bool isDrawDebug = false;
 
 	public void StartStopWatch(string name)
 	{
@@ -84,6 +86,46 @@ public class WorldProfiler
 			return 0;
 
 		return statistic.GetPercentile(percentile);
+	}
+
+	public void DrawDebugOn()
+	{
+		isDrawDebug = true;
+	}
+
+	public void DrawDebugOff()
+	{
+		isDrawDebug = false;	
+	}
+
+	public void DrawChunkBox(string name,Vector3I coordinate)
+	{
+		if (!_stopWatches.TryGetValue(name, out Stopwatch stopwatch) || !isDrawDebug || stopwatch.IsRunning)
+			return;
+
+		double totalMS = stopwatch.Elapsed.TotalMilliseconds; 
+
+		Color color = Colors.White;
+
+		if (totalMS <= 2.0D)
+		{
+			color = Colors.Green;
+		}
+		else if (totalMS <= 5.0D)
+		{
+			color = Colors.Yellow;
+		}
+		else if (totalMS <= 10.0D)
+		{
+			color = Colors.Orange;
+		}
+		else
+		{
+			color = Colors.Red;
+		}
+
+		DebugDraw3D.DrawBox(ChunkStorage.ConvertToChunkPos(coordinate),	Quaternion.Identity,
+							new Vector3(16, 16, 16), color, false, 10.0F);
 	}
 
 	/*

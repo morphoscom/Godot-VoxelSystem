@@ -51,6 +51,7 @@ public partial class WorldManager : Node
 			_chunkRender.AddMesh(arrayMesh, coordinate);
 
 			_worldProfiler.StopStopWatch($"ChunkGeneration");
+			_worldProfiler.DrawChunkBox($"ChunkGeneration", coordinate);
 		}
 	}
 
@@ -64,7 +65,6 @@ public partial class WorldManager : Node
 		}
 	}
 
-	// TODO: Добавить обновление соседних затронутых чанков [+]
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
 		CreateChunkAndMesh(coordinatesToAdd);
@@ -84,7 +84,7 @@ public partial class WorldManager : Node
 				return "ChunkTracker started.";
 			},
 			"Stops ChunkTracker",
-			"chunks_stop"
+			"chunk_tracker_start"
 		);
 
 		DebugConsole.Register(
@@ -95,7 +95,7 @@ public partial class WorldManager : Node
 				return "ChunkTracker stopped.";
 			},
 			"Stops ChunkTracker",
-			"chunks_stop"
+			"chunk_tracker_stop"
 		);
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
@@ -124,6 +124,28 @@ public partial class WorldManager : Node
 
 		DebugScreen.Instance?.Watch("Chunk Generation | Count",
 			() => _worldProfiler.GetCount("ChunkGeneration"));
+
+		DebugConsole.Register(
+			"draw_debug_on",
+			args =>
+			{
+				_worldProfiler.DrawDebugOn();
+				return "draw_debug_3d is on.";
+			},
+			"Draw Debug 3D On",
+			"draw_debug_on"
+		);
+
+		DebugConsole.Register(
+			"draw_debug_off",
+			args =>
+			{
+				_worldProfiler.DrawDebugOff();
+				return "draw_debug_3d is off.";
+			},
+			"Draw Debug 3D Off",
+			"draw_debug_off"
+		);
 
 		_chunkTracker.Start();
     }

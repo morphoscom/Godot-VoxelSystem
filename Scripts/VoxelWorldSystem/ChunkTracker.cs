@@ -24,6 +24,7 @@ public partial class ChunkTracker : Node
 		SetPhysicsProcess(isOn = false);
 	}
 
+	// должны быть хешсеты вместо листов
 	private void TargetChunkCoordinateChanged()
 	{
 		List<Vector3I> _coordinatesToAdd = new();

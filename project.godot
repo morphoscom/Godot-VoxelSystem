@@ -20,6 +20,10 @@ config/icon="res://icon.svg"
 LogManager="*uid://bmcwf1i6688si"
 DebugScreen="*uid://breuhq7eo4c2t"
 
+[debug_draw_3d]
+
+settings/addon_root_folder="res://addons/debug_draw_3d"
+
 [display]
 
 window/stretch/mode="canvas_items"
