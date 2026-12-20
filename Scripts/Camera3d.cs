@@ -14,45 +14,65 @@ public partial class Camera3d : Camera3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        // Освобождаем мышь
+        if (@event.IsActionPressed("ui_cancel"))
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+            return;
+        }
+
+        // Захватываем мышь при нажатии ЛКМ
+        if (@event is InputEventMouseButton mouseButton &&
+            mouseButton.ButtonIndex == MouseButton.Left &&
+            mouseButton.Pressed &&
+            Input.MouseMode == Input.MouseModeEnum.Visible)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+            return;
+        }
+
+        // Вращение камеры
         if (@event is InputEventMouseMotion mouseMotion &&
             Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             RotateY(-mouseMotion.Relative.X * MouseSensitivity);
 
             _rotationX -= mouseMotion.Relative.Y * MouseSensitivity;
-            _rotationX = Mathf.Clamp(_rotationX, -Mathf.Pi / 2, Mathf.Pi / 2);
+            _rotationX = Mathf.Clamp(
+                _rotationX,
+                -Mathf.Pi / 2,
+                Mathf.Pi / 2
+            );
 
             Rotation = new Vector3(_rotationX, Rotation.Y, Rotation.Z);
-        }
-
-        if (@event.IsActionPressed("ui_cancel"))
-        {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-        }
-
-        if (@event is InputEventMouseButton mouseButton &&
-            mouseButton.Pressed &&
-            Input.MouseMode == Input.MouseModeEnum.Visible)
-        {
-            Input.MouseMode = Input.MouseModeEnum.Captured;
         }
     }
 
     public override void _PhysicsProcess(double delta)
     {
+        Vector3 forward = -GlobalTransform.Basis.Z;
+        Vector3 right = GlobalTransform.Basis.X;
+
+        // Убираем вертикальный наклон
+        forward.Y = 0;
+        right.Y = 0;
+
+        forward = forward.Normalized();
+        right = right.Normalized();
+
         Vector3 direction = Vector3.Zero;
 
         if (Input.IsKeyPressed(Key.W))
-            direction -= GlobalTransform.Basis.Z;
+            direction += forward;
 
         if (Input.IsKeyPressed(Key.S))
-            direction += GlobalTransform.Basis.Z;
+            direction -= forward;
 
         if (Input.IsKeyPressed(Key.A))
-            direction -= GlobalTransform.Basis.X;
+            direction -= right;
 
         if (Input.IsKeyPressed(Key.D))
-            direction += GlobalTransform.Basis.X;
+            direction += right;
 
         if (Input.IsKeyPressed(Key.Space))
             direction += Vector3.Up;

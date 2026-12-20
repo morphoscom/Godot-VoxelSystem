@@ -15,6 +15,11 @@ run/main_scene="uid://6i3m071v006j"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+LogManager="*uid://bmcwf1i6688si"
+DebugScreen="*uid://breuhq7eo4c2t"
+
 [display]
 
 window/stretch/mode="canvas_items"
@@ -23,6 +28,10 @@ window/stretch/aspect="expand"
 [dotnet]
 
 project/assembly_name="VoxelWorld2"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_advanced_logger/plugin.cfg")
 
 [physics]
 
