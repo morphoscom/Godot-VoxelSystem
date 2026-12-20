@@ -37,10 +37,46 @@ public class WorldProfiler
 
 		statistic.AddMeasurement(stopwatch.Elapsed.TotalMilliseconds);
 	}
+	
+	public double GetTotalTime(string name)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0d;
 
+		return statistic.TotalTime;
+	}
 
+	public double GetMinTime(string name)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0d;
 
+		return statistic.MinTime;
+	}
 
+	public double GetMaxTime(string name)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0d;
+
+		return statistic.MaxTime;
+	}
+
+	public double GetAverageTime(string name)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0d;
+
+		return statistic.AverageTime;
+	}
+
+	public int GetCount(string name)
+	{
+		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
+			return 0;
+
+		return statistic.Count;
+	}
 
 	///...
 
