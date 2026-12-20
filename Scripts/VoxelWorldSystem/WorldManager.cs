@@ -11,6 +11,7 @@ public partial class WorldManager : Node
 	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
 	private WorldProfiler _worldProfiler;
+	private ChunkTaskScheduler _chunkTaskScheduler;
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private ulong _seed;
 
@@ -104,7 +105,7 @@ public partial class WorldManager : Node
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
-		_terrainGenerator = new NoiseTerrainGenerator();
+		_terrainGenerator = new FlatTerrainGenerator();
 		GenerateSeed();
 
 		_chunkStorage = new ChunkStorage();
@@ -151,6 +152,14 @@ public partial class WorldManager : Node
 			"draw_debug_off"
 		);
 
+		_chunkTaskScheduler = new ChunkTaskScheduler(_terrainGenerator, _seed);
+
 		_chunkTracker.Start();
     }
+
+    public override void _Process(double delta)
+    {
+        _chunkTaskScheduler.Update();
+    }
+
 }
