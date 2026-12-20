@@ -7,7 +7,7 @@ public partial class WorldManager : Node
 {
 	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
 	private List<Vector3I> _chunksToRemove = new();
-	private ChunkTracker _chunkWatcher;
+	private ChunkTracker _chunkTracker;
 	private ChunkRenderer _chunkRender;
 	private IGenerateChunk _terrainGenerator;
 	private ChunkStorage _chunkStorage;
@@ -16,7 +16,7 @@ public partial class WorldManager : Node
 
 	public void StartInstruments()
 	{
-		_chunkWatcher.Start();
+		_chunkTracker.Start();
 	}
 
 	// добавить генерация сида
@@ -73,8 +73,8 @@ public partial class WorldManager : Node
 	}
 	public override void _Ready()
     {
-        _chunkWatcher = GetNode<ChunkTracker>("ChunkWatcher");
-		_chunkWatcher.CoordinatesChanged += OnCoordinatesChanged;
+        _chunkTracker = GetNode<ChunkTracker>("ChunkWatcher");
+		_chunkTracker.CoordinatesChanged += OnCoordinatesChanged;
 
 		_chunkRender = GetNode<ChunkRenderer>("ChunkRender");
 
