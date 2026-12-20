@@ -1,14 +1,23 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 public class ChunkTaskScheduler
 {
+	private class ChunkTask
+	{
+		public Vector3I Coordinate;
+		public Task<Chunk> Task;
+	}
+
+	public event Action<Vector3I, Chunk> ChunkGenerated;
+
 	private int _maxConcurrentTasks = 2;
 	// pending - в ожидании 
 	private readonly Queue<Vector3I> _pendingChunks = new();
 	private int _activeTasks = 0;
-	private readonly List<Task<Chunk>> _runningTasks = new();
+	private readonly List<ChunkTask> _runningTasks = new();
 	private readonly IGenerateChunk _terrainGenerator;
 	private readonly ulong _seed;
 
@@ -27,7 +36,9 @@ public class ChunkTaskScheduler
 	{
 		for (int i = _runningTasks.Count - 1; i >= 0; i--)
 		{
-			Task<Chunk> task = _runningTasks[i];
+			ChunkTask chunkTask = _runningTasks[i];
+			Task<Chunk> task = chunkTask.Task;
+			Vector3I coordinate = chunkTask.Coordinate;
 
 			if (!task.IsCompleted)
 				continue;
@@ -43,6 +54,7 @@ public class ChunkTaskScheduler
 			else
 			{
 				Chunk chunk = task.Result;
+				ChunkGenerated?.Invoke(coordinate, chunk);
 			}
 
 			_runningTasks.RemoveAt(i);
@@ -65,7 +77,9 @@ public class ChunkTaskScheduler
 				return _terrainGenerator.GenerateChunk(coordinate, _seed);
 			});
 
-			_runningTasks.Add(task);
+			ChunkTask chunkTask = new() {Coordinate = coordinate, Task = task};
+
+			_runningTasks.Add(chunkTask);
 		}	
 	}
 }

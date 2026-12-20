@@ -72,7 +72,12 @@ public partial class WorldManager : Node
 
 	private void OnCoordinatesChanged(List<Vector3I> coordinatesToAdd, List<Vector3I> coordinatesToRemove)
 	{
-		CreateChunkAndMesh(coordinatesToAdd);
+		foreach (Vector3I coordinate in coordinatesToAdd)
+		{
+			_chunkTaskScheduler.AddChunk(coordinate);
+		}
+
+		//CreateChunkAndMesh(coordinatesToAdd);
 		
 		RemoveChunkAndMesh(coordinatesToRemove);
 	}
