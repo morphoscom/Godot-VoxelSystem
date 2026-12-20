@@ -20,12 +20,10 @@ public partial class WorldManager : Node
 	{
 		Chunk chunk = _chunkStorage.GetChunk(coordinate); 
 
-		_chunkRender.RemoveMeshe(coordinate);
-
 		ChunkMesher chunkMesher = new();
 		ArrayMesh neighborArrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetChunk);
 
-		_chunkRender.AddMesh(neighborArrayMesh, coordinate);
+		_chunkRender.UpdateMesh(neighborArrayMesh, coordinate);
 	}
 
 	private void CreateChunkAndMesh(List<Vector3I> coordinatesToAdd)
@@ -54,7 +52,7 @@ public partial class WorldManager : Node
 		{
 			_chunkStorage.RemoveChunk(coordinate);
 
-			_chunkRender.RemoveMeshe(coordinate);
+			_chunkRender.RemoveMesh(coordinate);
 		}
 	}
 

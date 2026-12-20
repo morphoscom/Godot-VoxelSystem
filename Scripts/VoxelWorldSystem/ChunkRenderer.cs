@@ -10,25 +10,31 @@ public partial class ChunkRenderer : StaticBody3D
     public void AddMesh(ArrayMesh arrayMesh, Vector3I coordinate)
     {
         MeshInstance3D meshInstance3D = new();
-        meshInstance3D.Mesh = arrayMesh;
-        meshInstance3D.MaterialOverride = standardMaterial3D;
-
-        Vector3I position = ChunkStorage.ConvertToChunkPos(coordinate);
-        meshInstance3D.Position = position;
-
-        meshInstance3D.Name = $"mesh({position.X},{position.Y},{position.Z})";
+        {
+            meshInstance3D.Mesh = arrayMesh;
+            meshInstance3D.MaterialOverride = standardMaterial3D;
+            meshInstance3D.Position = ChunkStorage.ConvertToChunkPos(coordinate);
+            meshInstance3D.Name = $"mesh_({coordinate.X},{coordinate.Y},{coordinate.Z})";
+        }
 
         AddChild(meshInstance3D);
     }
 
-    public void RemoveMeshe(Vector3I coordinate)
+    public void RemoveMesh(Vector3I coordinate)
     {
-        Vector3I position = ChunkStorage.ConvertToChunkPos(coordinate);
-        MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh({position.X},{position.Y},{position.Z})");
-
+        MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh_({coordinate.X},{coordinate.Y},{coordinate.Z})");
         if (meshInstance3D == null) 
             return;
 
         meshInstance3D.QueueFree();
+    }
+
+    public void UpdateMesh(ArrayMesh arrayMesh ,Vector3I coordinate)
+    {
+        MeshInstance3D meshInstance3D = GetNodeOrNull<MeshInstance3D>($"mesh_({coordinate.X},{coordinate.Y},{coordinate.Z})");
+        if (meshInstance3D == null) 
+            return;
+
+        meshInstance3D.Mesh = arrayMesh;
     }
 }
