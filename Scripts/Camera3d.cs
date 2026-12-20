@@ -61,6 +61,7 @@ public partial class Camera3d : Camera3D
         right = right.Normalized();
 
         Vector3 direction = Vector3.Zero;
+        MoveSpeed = 5.0f;
 
         if (Input.IsKeyPressed(Key.W))
             direction += forward;
@@ -77,8 +78,11 @@ public partial class Camera3d : Camera3D
         if (Input.IsKeyPressed(Key.Space))
             direction += Vector3.Up;
 
-        if (Input.IsKeyPressed(Key.Ctrl))
+        if (Input.IsKeyPressed(Key.C))
             direction += Vector3.Down;
+
+        if (Input.IsKeyPressed(Key.Shift))
+            MoveSpeed = MoveSpeed * 3;
 
         direction = direction.Normalized();
 
