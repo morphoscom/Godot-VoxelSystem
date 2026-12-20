@@ -41,6 +41,7 @@ transform = Transform3D(0.49999997, 0.75, -0.4330127, 0, 0.49999997, 0.8660254, 
 shadow_enabled = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=62757047]
+visible = false
 
 [node name="PanelContainer" type="PanelContainer" parent="CanvasLayer" unique_id=533918749]
 offset_right = 408.0
