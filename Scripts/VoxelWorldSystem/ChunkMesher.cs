@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 public class ChunkMesher
 {
-    private List<Vector3I> _fetchedNeighborChunks = new();
+    private HashSet<Vector3I> _fetchedNeighborChunks = new();
     private static readonly Face[] _faces =
     {
         // Right (+X)
@@ -68,7 +68,7 @@ public class ChunkMesher
         )
     };
 
-    public List<Vector3I> GetNeighborsCoordinates()
+    public IEnumerable<Vector3I> GetNeighborsCoordinates()
     {   
         return _fetchedNeighborChunks;
     }   

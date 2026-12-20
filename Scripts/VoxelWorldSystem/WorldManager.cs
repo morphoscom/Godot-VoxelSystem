@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 public partial class WorldManager : Node
 {
-	private Dictionary<Vector3I,Chunk> _chunksToAdd = new();
-	private List<Vector3I> _chunksToRemove = new();
 	private ChunkTracker _chunkTracker;
 	private ChunkRenderer _chunkRender;
 	private IGenerateChunk _terrainGenerator;
