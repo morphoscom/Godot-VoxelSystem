@@ -89,7 +89,7 @@ public partial class WorldManager : Node
 		_chunkStorage.AddChunk(chunk, coordinate);
 
 		ChunkMesher chunkMesher = new();
-		ArrayMesh arrayMesh = chunkMesher.BuildMesh(chunk,coordinate, _chunkStorage.GetChunk);
+		ArrayMesh arrayMesh = chunkMesher.BuildMesh(chunk, coordinate, _chunkStorage.GetNeighborChunks(coordinate));
 
 		foreach (Vector3I neighborCoordinate in chunkMesher.GetNeighborsCoordinates())
 		{

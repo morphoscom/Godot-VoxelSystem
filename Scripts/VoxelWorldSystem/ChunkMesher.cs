@@ -4,7 +4,6 @@ using System.Collections.Generic;
 
 public class ChunkMesher
 {
-    private HashSet<Vector3I> _fetchedNeighborChunks = new();
     private static readonly Face[] _faces =
     {
         // Right (+X)
@@ -66,16 +65,11 @@ public class ChunkMesher
             new Vector3(1, 0, 0),
             Vector3.Forward
         )
-    };
-
-    public IEnumerable<Vector3I> GetNeighborsCoordinates()
-    {   
-        return _fetchedNeighborChunks;
-    }   
+    }; 
 
     // TODO:    Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
     //          Также распелить на методы
-    public ArrayMesh BuildMesh(Chunk chunk, Vector3I coordinate, Func<Vector3I ,Chunk> GetChunk)
+    public ArrayMesh BuildMesh(Chunk chunk, Vector3I coordinate, Dictionary<Vector3I,Chunk> neighborChunks)
     {
         ArgumentNullException.ThrowIfNull(chunk);
 
@@ -117,14 +111,11 @@ public class ChunkMesher
                                                                     neighborVoxelPosition.Y - neighborChunkPosition.Y,
                                                                     neighborVoxelPosition.Z - neighborChunkPosition.Z);
 
-                            Chunk neighborChunk = GetChunk(neighborChunkCoordinate);
 
-                            if (neighborChunk != null)
-                            {
-                                _fetchedNeighborChunks.Add(neighborChunkCoordinate);
-
-                                neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);
-                            }
+                            if (!neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
+                                continue;
+                            
+                            neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);
                         }
                         else
                         {

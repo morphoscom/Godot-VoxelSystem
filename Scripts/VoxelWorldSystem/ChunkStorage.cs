@@ -33,4 +33,22 @@ public class ChunkStorage
 
 		return chunk;
 	}
+
+	public Dictionary<Vector3I, Chunk> GetNeighborChunks(Vector3I originCoordinate)
+	{
+		Dictionary<Vector3I, Chunk> neighborChunks = new();
+
+		if (!_chunks.TryGetValue(originCoordinate, out Chunk chunk))
+			return neighborChunks;
+
+		foreach (Vector3I neighborCoordinate in Chunk.CHUNK_FACES)
+		{
+			if (_chunks.TryGetValue(originCoordinate + neighborCoordinate, out Chunk neighborChunk))
+				continue;
+
+			neighborChunks.Add(originCoordinate + neighborCoordinate, neighborChunk);
+		}
+
+		return neighborChunks;
+	}
 }
