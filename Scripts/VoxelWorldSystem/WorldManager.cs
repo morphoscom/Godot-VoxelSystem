@@ -11,7 +11,7 @@ public partial class WorldManager : Node
 	private IGenerateChunk _terrainGenerator = new FlatTerrainGenerator();
 	private ChunkStorage _chunkStorage = new();
 	private ChunkMesher _chunkMesher = new();
-	private WorldProfiler _worldProfiler = new();
+
 	private ChunkTaskScheduler _chunkTaskScheduler;
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private ulong _seed;
@@ -75,75 +75,17 @@ public partial class WorldManager : Node
         _chunkTracker = GetNode<ChunkTracker>("ChunkWatcher");
 		_chunkTracker.CoordinatesChanged += OnCoordinatesChanged;
 
-		DebugConsole.Register(
-			"chunk_tracker_start",
-			args =>
-			{
-				_chunkTracker.Start();
-				return "ChunkTracker started.";
-			},
-			"Stops ChunkTracker",
-			"chunk_tracker_start"
-		);
-
-		DebugConsole.Register(
-			"chunk_tracker_stop",
-			args =>
-			{
-				_chunkTracker.Stop();
-				return "ChunkTracker stopped.";
-			},
-			"Stops ChunkTracker",
-			"chunk_tracker_stop"
-		);
-
 		_chunkRenderer = GetNode<ChunkRenderer>("ChunkRenderer");
 
 		GenerateSeed();
 
-		DebugScreen.Instance?.Watch("Chunk Generation | Total (ms)",
-			() => _worldProfiler.GetTotalTime("ChunkGeneration").ToString("F2"));
-
-		DebugScreen.Instance?.Watch("Chunk Generation | Min (ms)",
-			() => _worldProfiler.GetMinTime("ChunkGeneration").ToString("F2"));
-
-		DebugScreen.Instance?.Watch("Chunk Generation | Max (ms)",
-			() => _worldProfiler.GetMaxTime("ChunkGeneration").ToString("F2"));
-
-		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
-			() => _worldProfiler.GetAverageTime("ChunkGeneration").ToString("F2"));
-			
-		DebugScreen.Instance?.Watch("Chunk Generation | P95 (ms)",
-			() => _worldProfiler.GetPercentileTime("ChunkGeneration", 95).ToString("F2"));
-
-		DebugScreen.Instance?.Watch("Chunk Generation | Count",
-			() => _worldProfiler.GetCount("ChunkGeneration").ToString("F2"));
-
-		DebugConsole.Register(
-			"draw_debug_on",
-			args =>
-			{
-				_worldProfiler.DrawDebugOn();
-				return "draw_debug_3d is on.";
-			},
-			"Draw Debug 3D On",
-			"draw_debug_on"
-		);
-
-		DebugConsole.Register(
-			"draw_debug_off",
-			args =>
-			{
-				_worldProfiler.DrawDebugOff();
-				return "draw_debug_3d is off.";
-			},
-			"Draw Debug 3D Off",
-			"draw_debug_off"
-		);
-
-		_chunkTaskScheduler.ChunkGenerated += OnChunkGenerated;
+		_chunkStorage = new ChunkStorage();
 
 		_chunkTracker.Start();
+
+		WorldProfiler.SubscribeToGDLoggerWatch();
+		WorldProfiler.AddChunkTrackerConsoleComands(_chunkTracker);
+		WorldProfiler.AddWorldProfilerConsoleComands();
     }
 
     public override void _Process(double delta)

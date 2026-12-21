@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using Godot;
+using GodotAdvancedLogger.addons.godot_advanced_logger.core.ui;
 
 namespace Profiler;
-public class WorldProfiler
+public static class WorldProfiler
 {
-	private readonly Dictionary<string, Stopwatch> _stopWatches = new();
-	private readonly Dictionary<string, ProfilerStatistics> _statistics = new();
-	bool isDrawDebug = true;
+	private static readonly Dictionary<string, Stopwatch> _stopWatches = new();
+	private static readonly Dictionary<string, ProfilerStatistics> _statistics = new();
+	private static bool isDrawDebug = true;
 
-	public void StartStopWatch(string name)
+	public static void StartStopWatch(string name)
 	{
 		if (_stopWatches.TryGetValue(name, out Stopwatch stopwatch))
 		{
@@ -27,7 +28,7 @@ public class WorldProfiler
 		}
 	}
 
-	public void StopStopWatch(string name)
+	public static void StopStopWatch(string name)
 	{
 		if (!_stopWatches.TryGetValue(name, out Stopwatch stopwatch))
 			return;
@@ -40,7 +41,7 @@ public class WorldProfiler
 		statistic.AddMeasurement(stopwatch.Elapsed.TotalMilliseconds);
 	}
 	
-	public double GetTotalTime(string name)
+	public static double GetTotalTime(string name)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0d;
@@ -48,7 +49,7 @@ public class WorldProfiler
 		return statistic.TotalTime;
 	}
 
-	public double GetMinTime(string name)
+	public static double GetMinTime(string name)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0d;
@@ -56,7 +57,7 @@ public class WorldProfiler
 		return statistic.MinTime;
 	}
 
-	public double GetMaxTime(string name)
+	public static double GetMaxTime(string name)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0d;
@@ -64,7 +65,7 @@ public class WorldProfiler
 		return statistic.MaxTime;
 	}
 
-	public double GetAverageTime(string name)
+	public static double GetAverageTime(string name)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0d;
@@ -72,7 +73,7 @@ public class WorldProfiler
 		return statistic.AverageTime;
 	}
 
-	public int GetCount(string name)
+	public static int GetCount(string name)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0;
@@ -80,7 +81,7 @@ public class WorldProfiler
 		return statistic.Count;
 	}
 
-	public double GetPercentileTime(string name, double percentile)
+	public static double GetPercentileTime(string name, double percentile)
 	{
 		if (!_statistics.TryGetValue(name, out ProfilerStatistics statistic))
 			return 0;
@@ -88,17 +89,17 @@ public class WorldProfiler
 		return statistic.GetPercentile(percentile);
 	}
 
-	public void DrawDebugOn()
+	public static void DrawDebugOn()
 	{
 		isDrawDebug = true;
 	}
 
-	public void DrawDebugOff()
+	public static void DrawDebugOff()
 	{
 		isDrawDebug = false;	
 	}
 
-	public void DrawChunkBox(string name,Vector3I coordinate)
+	public static void DrawChunkBox(string name,Vector3I coordinate)
 	{
 		if (!_stopWatches.TryGetValue(name, out Stopwatch stopwatch) || !isDrawDebug || stopwatch.IsRunning)
 			return;
@@ -126,6 +127,77 @@ public class WorldProfiler
 
 		DebugDraw3D.DrawBox(ChunkStorage.ConvertToChunkPos(coordinate),	Quaternion.Identity,
 							new Vector3(15.9F, 15.9F, 15.9F), color, false, 3.0F);
+	}
+
+	public static void SubscribeToGDLoggerWatch()
+	{
+		DebugScreen.Instance?.Watch("Chunk Generation | Total (ms)",
+			() => WorldProfiler.GetTotalTime("ChunkGeneration").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Min (ms)",
+			() => WorldProfiler.GetMinTime("ChunkGeneration").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Max (ms)",
+			() => WorldProfiler.GetMaxTime("ChunkGeneration").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
+			() => WorldProfiler.GetAverageTime("ChunkGeneration").ToString("F2"));
+			
+		DebugScreen.Instance?.Watch("Chunk Generation | P95 (ms)",
+			() => WorldProfiler.GetPercentileTime("ChunkGeneration", 95).ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Chunk Generation | Count",
+			() => WorldProfiler.GetCount("ChunkGeneration").ToString("F2"));
+	}
+
+	public static void AddChunkTrackerConsoleComands(ChunkTracker chunkTracker)
+	{
+		DebugConsole.Register(
+			"chunk_tracker_start",
+			args =>
+			{
+				chunkTracker.Start();
+				return "ChunkTracker started.";
+			},
+			"Stops ChunkTracker",
+			"chunk_tracker_start"
+		);
+
+		DebugConsole.Register(
+			"chunk_tracker_stop",
+			args =>
+			{
+				chunkTracker.Stop();
+				return "ChunkTracker stopped.";
+			},
+			"Stops ChunkTracker",
+			"chunk_tracker_stop"
+		);
+	}
+
+	public static void AddWorldProfilerConsoleComands()
+	{
+		DebugConsole.Register(
+			"draw_debug_on",
+			args =>
+			{
+				WorldProfiler.DrawDebugOn();
+				return "draw_debug_3d is on.";
+			},
+			"Draw Debug 3D On",
+			"draw_debug_on"
+		);
+
+		DebugConsole.Register(
+			"draw_debug_off",
+			args =>
+			{
+				WorldProfiler.DrawDebugOff();
+				return "draw_debug_3d is off.";
+			},
+			"Draw Debug 3D Off",
+			"draw_debug_off"
+		);
 	}
 
 	/*
