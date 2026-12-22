@@ -11,6 +11,7 @@ public class Chunk
 
 	private readonly Dictionary<Vector3I,Voxel> _voxels = new();
 
+	/*
 	public Chunk()
 	{
 		for (int x = 0; x >= SIZE - 1; x++)
@@ -23,6 +24,14 @@ public class Chunk
 				}
 			}
 		}
+	}
+	*/
+	public void AddVoxel(Vector3I coordinate, Voxel newVoxel)
+	{
+		if (_voxels.ContainsKey(coordinate))
+			throw new KeyNotFoundException($"Воксель по координатам {coordinate} уже существует.");
+
+		_voxels[coordinate] = newVoxel;
 	}
 
 	public Voxel GetVoxel(Vector3I coordinate)
@@ -39,6 +48,15 @@ public class Chunk
 			throw new KeyNotFoundException($"Воксель по координатам {coordinate} не найден.");
 
 		_voxels[coordinate] = newVoxel;
+	}
+
+	public static Vector3I CoordinateToPosition(Vector3I chunkCoordinate)
+	{
+		return chunkCoordinate * Chunk.SIZE;
+	}
+	public static Vector2I CoordinateToPosition(Vector2I chunkCoordinate)
+	{
+		return chunkCoordinate * Chunk.SIZE;
 	}
 
 	/* Возможно перенести в новый соответсвующий класс с методами инструментами

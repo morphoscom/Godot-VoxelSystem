@@ -48,4 +48,20 @@ public class ChunkStorage
 
 		return neighborChunks;
 	}
+
+	public static int PositionToCoordinate(float value)
+	{
+		return Mathf.FloorToInt(value / 10f);
+	}
+	public static Vector2I PositionToCoordinate(Vector2 position)
+	{
+		return new Vector2I(PositionToCoordinate(position.X),
+							PositionToCoordinate(position.Y));
+	}
+	public static Vector3I PositionToCoordinate(Vector3 position)
+	{
+		return new Vector3I(PositionToCoordinate(position.X),
+							PositionToCoordinate(position.Y),
+							PositionToCoordinate(position.Z));
+	}
 }

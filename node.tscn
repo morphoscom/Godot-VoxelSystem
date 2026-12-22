@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://c0d6mursqtpnw"]
+
+[ext_resource type="Script" uid="uid://b3j61d4st3qo" path="res://Scripts/VoxelSystem/WorldManager.cs" id="1_j2q8x"]
+[ext_resource type="Script" uid="uid://bl35ekmds15k1" path="res://Scripts/Camera3d.cs" id="2_112p8"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2u21"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_feb5d"]
+sky_material = SubResource("ProceduralSkyMaterial_e2u21")
+
+[sub_resource type="Environment" id="Environment_bss38"]
+background_mode = 2
+sky = SubResource("Sky_feb5d")
+glow_enabled = true
+
+[node name="Node" type="Node" unique_id=742278719]
+script = ExtResource("1_j2q8x")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1683624890]
+script = ExtResource("2_112p8")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=554247804]
+environment = SubResource("Environment_bss38")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=1906491821]
+text = "Start"
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1206253096]
+transform = Transform3D(0.49999997, 0.75, -0.4330127, 0, 0.49999997, 0.8660254, 0.86602545, -0.43301266, 0.24999997, 0, 0, 0)
+shadow_enabled = true

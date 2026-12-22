@@ -5,8 +5,6 @@ namespace VoxelSystem;
 
 public class NoiseTerrainGenerator : ITerrainGenerator
 {
-	private short _amplitude = 50;
-	private short _offset = 50;
 	private FastNoiseLite _fastNoiseLite = new();
 
 	public NoiseTerrainGenerator(int seed)
@@ -14,11 +12,19 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 		_fastNoiseLite.Seed = seed;
 	}
 
-	public int GetVoxelYValue(int x, int z)
+	public int Amplitude {get;} = 50;
+	public int Offset {get;} = 50;
+
+	public int GetVoxelYValue(Vector2I position)
 	{
-		return Mathf.FloorToInt(_fastNoiseLite.GetNoise2D(x, z) * _amplitude + _offset); 
+		return Mathf.FloorToInt(_fastNoiseLite.GetNoise2D(position.X, position.Y) * Amplitude + Offset); 
 	}
 
+	public Chunk GenerateChunk(Vector3I coordinate)
+	{
+		return null;
+	}
+	/*
 	public Chunk GenerateChunk(Vector3I coordinate)
 	{
 		Chunk chunk = new();
@@ -58,4 +64,5 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 	
 		return chunk;
 	}
+	*/
 }

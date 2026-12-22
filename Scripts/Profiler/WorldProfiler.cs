@@ -124,9 +124,10 @@ public static class WorldProfiler
 		{
 			color = Colors.Red;
 		}
-
+		 /*
 		DebugDraw3D.DrawBox(ChunkStorage.ConvertToChunkPos(coordinate),	Quaternion.Identity,
 							new Vector3(15.9F, 15.9F, 15.9F), color, false, 3.0F);
+		*/
 	}
 
 	public static void SubscribeToGDLoggerWatch()
@@ -149,7 +150,7 @@ public static class WorldProfiler
 		DebugScreen.Instance?.Watch("Chunk Generation | Count",
 			() => WorldProfiler.GetCount("ChunkGeneration").ToString("F2"));
 	}
-
+	/*
 	public static void AddChunkTrackerConsoleComands(ChunkTracker chunkTracker)
 	{
 		DebugConsole.Register(
@@ -174,6 +175,7 @@ public static class WorldProfiler
 			"chunk_tracker_stop"
 		);
 	}
+	*/
 
 	public static void AddWorldProfilerConsoleComands()
 	{
