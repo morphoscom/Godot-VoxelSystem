@@ -5,19 +5,25 @@ using System.Threading.Tasks;
 
 public class ChunkTaskScheduler
 {
-	private class ChunkTask
+	private class CoordinateAndTask
 	{
 		public Vector3I Coordinate;
-		public Task<Chunk> Task;
+		public Task<DataMesh> Task;
+
+
+		public CoordinateAndTask(Vector3I coordinate, Task<DataMesh> task)
+		{
+			Coordinate = coordinate;
+			Task = task;
+		}
 	}
 
-	public event Action<Chunk, Vector3I> ChunkGenerated;
+	public event Action<Vector3I, Chunk, ArrayMesh> ChunkGenerated;
 
 	private int _maxConcurrentTasks = 2;
-	// pending - в ожидании 
-	private readonly Queue<Vector3I> _pendingChunks = new();
+	private readonly Queue<CoodinateAndNeighborChunks> _pendingChunks = new();
 	private int _activeTasks = 0;
-	private readonly List<ChunkTask> _runningTasks = new();
+	private readonly List<CoordinateAndTask> _runningTasks = new();
 	private readonly IGenerateChunk _terrainGenerator;
 	private readonly ulong _seed;
 
@@ -27,17 +33,17 @@ public class ChunkTaskScheduler
 		_seed = seed;
 	}
 
-	public void AddChunk(Vector3I coordinate)
+	public void AddChunk(Vector3I coordinate, Dictionary<Vector3I,Chunk> neighborChunk)
 	{
-		_pendingChunks.Enqueue(coordinate);
+		_pendingChunks.Enqueue(new CoodinateAndNeighborChunks(coordinate, neighborChunk));
 	}
 
 	public void Update()
 	{
 		for (int i = _runningTasks.Count - 1; i >= 0; i--)
 		{
-			ChunkTask chunkTask = _runningTasks[i];
-			Task<Chunk> task = chunkTask.Task;
+			CoordinateAndTask chunkTask = _runningTasks[i];
+			Task<DataMesh> task = chunkTask.Task;
 			Vector3I coordinate = chunkTask.Coordinate;
 
 			if (!task.IsCompleted)
@@ -53,8 +59,9 @@ public class ChunkTaskScheduler
 			}
 			else
 			{
-				Chunk chunk = task.Result;
-				ChunkGenerated?.Invoke(chunk, coordinate);
+				DataMesh dataMesh = task.Result;
+				
+				ChunkGenerated?.Invoke(coordinate, dataMesh.Chunk, dataMesh.ArrayMesh);
 			}
 
 			_runningTasks.RemoveAt(i);
@@ -68,18 +75,26 @@ public class ChunkTaskScheduler
 	{
 		while (_pendingChunks.Count > 0 && _activeTasks < _maxConcurrentTasks)
 		{
-			Vector3I coordinate = _pendingChunks.Dequeue();
+			CoodinateAndNeighborChunks data = _pendingChunks.Dequeue();
 
 			_activeTasks++;
 
 			Task<DataMesh> task = Task.Run(() =>
 			{
-				Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
-				ArrayMesh
-				return 
+				Chunk chunk = _terrainGenerator.GenerateChunk(data.Coordinate, _seed);
+
+				if (chunk == null)
+				{	
+					throw new Exception(
+						$"GenerateChunk вернул null для координаты {data.Coordinate}"
+					);
+				}
+				ArrayMesh arrayMesh = ChunkMesher.BuildMesh(chunk ,data.Coordinate, data.NeighborChunks);
+
+				return new DataMesh(chunk, arrayMesh);
 			});
 
-			ChunkTask chunkTask = new() {Coordinate = coordinate, Task = task};
+			CoordinateAndTask chunkTask = new(data.Coordinate, task);
 
 			_runningTasks.Add(chunkTask);
 		}	

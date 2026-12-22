@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public class ChunkMesher
+public static class ChunkMesher
 {
     private static readonly Face[] _faces =
     {
@@ -69,7 +69,7 @@ public class ChunkMesher
 
     // TODO:    Сместить координаты на (0,0,0) для экономии памяти на больших растояниях
     //          Также распелить на методы
-    public ArrayMesh BuildMesh(Chunk chunk, Vector3I coordinate, Dictionary<Vector3I,Chunk> neighborChunks)
+    public static ArrayMesh BuildMesh(Chunk chunk, Vector3I coordinate, Dictionary<Vector3I,Chunk> neighborChunks)
     {
         ArgumentNullException.ThrowIfNull(chunk);
 

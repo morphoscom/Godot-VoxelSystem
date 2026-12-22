@@ -41,12 +41,12 @@ public class ChunkStorage
 		if (!_chunks.TryGetValue(originCoordinate, out Chunk chunk))
 			return neighborChunks;
 
-		foreach (Vector3I neighborCoordinate in Chunk.CHUNK_FACES)
+		foreach (Vector3I chunkFace in Chunk.CHUNK_FACES)
 		{
-			if (_chunks.TryGetValue(originCoordinate + neighborCoordinate, out Chunk neighborChunk))
+			if (!_chunks.TryGetValue(originCoordinate + chunkFace, out Chunk neighborChunk))
 				continue;
 
-			neighborChunks.Add(originCoordinate + neighborCoordinate, neighborChunk);
+			neighborChunks.Add(originCoordinate + chunkFace, neighborChunk);
 		}
 
 		return neighborChunks;

@@ -10,7 +10,6 @@ public partial class WorldManager : Node
 	private ChunkRenderer _chunkRenderer;
 	private IGenerateChunk _terrainGenerator = new FlatTerrainGenerator();
 	private ChunkStorage _chunkStorage = new();
-	private ChunkMesher _chunkMesher = new();
 	private ChunkTaskScheduler _chunkTaskScheduler;
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private ulong _seed;
@@ -25,7 +24,7 @@ public partial class WorldManager : Node
 	{
 		Dictionary<Vector3I,Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
 
-		ArrayMesh neighborArrayMesh = _chunkMesher.BuildMesh(chunk, coordinate, neighborChunks);
+		ArrayMesh neighborArrayMesh = ChunkMesher.BuildMesh(chunk, coordinate, neighborChunks);
 
 		_chunkRenderer.UpdateMesh(neighborArrayMesh, coordinate);
 	}
@@ -44,19 +43,17 @@ public partial class WorldManager : Node
 	{
 		foreach (Vector3I coordinate in coordinatesToAdd)
 		{
-			_chunkTaskScheduler.AddChunk(coordinate);
+			_chunkTaskScheduler.AddChunk(coordinate, _chunkStorage.GetNeighborChunks(coordinate));
 		}
 		
 		RemoveChunkAndMesh(coordinatesToRemove);
 	}
 
-	private void OnChunkGenerated(Chunk chunk, Vector3I coordinate)
+	private void OnChunkGenerated(Vector3I coordinate, Chunk chunk, ArrayMesh arrayMesh)
 	{
 		_chunkStorage.AddChunk(chunk, coordinate);
 
 		Dictionary<Vector3I,Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
-
-		ArrayMesh arrayMesh = _chunkMesher.BuildMesh(chunk, coordinate, neighborChunks);
 
 		foreach ((Vector3I neighborCoordinate, Chunk neighborChunk) in neighborChunks)
 		{
@@ -77,6 +74,7 @@ public partial class WorldManager : Node
 
 		_chunkStorage = new ChunkStorage();
 
+		_chunkTaskScheduler = new ChunkTaskScheduler(_terrainGenerator, _seed);
 		_chunkTaskScheduler.ChunkGenerated += OnChunkGenerated;
 
 		_chunkTracker.Start();
