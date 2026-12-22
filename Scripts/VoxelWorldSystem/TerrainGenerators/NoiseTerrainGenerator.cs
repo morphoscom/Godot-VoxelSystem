@@ -1,5 +1,7 @@
 using Godot;
 
+
+namespace VoxelWorldSystem;
 public class NoiseTerrainGenerator : IGenerateChunk
 {
 	private short _amplitude = 50;

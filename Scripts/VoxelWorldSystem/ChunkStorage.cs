@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
+namespace VoxelWorldSystem;
 public class ChunkStorage
 {
 	private readonly Dictionary<Vector3I, Chunk> _chunks = new();

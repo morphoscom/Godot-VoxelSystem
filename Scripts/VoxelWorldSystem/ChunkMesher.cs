@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
+namespace VoxelWorldSystem;
 public static class ChunkMesher
 {
     private static readonly Face[] _faces =

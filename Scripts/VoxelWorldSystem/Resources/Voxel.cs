@@ -1,3 +1,4 @@
+namespace VoxelWorldSystem;
 public struct Voxel
 {
 	public VoxelTypeEnum Type;

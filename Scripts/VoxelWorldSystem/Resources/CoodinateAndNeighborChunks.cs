@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Godot;
-
+namespace VoxelWorldSystem;
 public class CoodinateAndNeighborChunks
 {
     public Vector3I Coordinate;

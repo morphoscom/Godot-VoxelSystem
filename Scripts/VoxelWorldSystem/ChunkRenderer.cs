@@ -1,5 +1,6 @@
 using Godot;
 
+namespace VoxelWorldSystem;
 public partial class ChunkRenderer : StaticBody3D
 {
     private static readonly StandardMaterial3D standardMaterial3D = new()

@@ -1,6 +1,6 @@
 using Godot;
 using System;
-
+namespace VoxelWorldSystem;
 public class DataMesh
 {
     public Chunk Chunk;

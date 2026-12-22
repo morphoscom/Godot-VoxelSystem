@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 using Profiler;
 
+namespace VoxelWorldSystem;
+
 public partial class WorldManager : Node
 {
 	private ChunkTracker _chunkTracker;

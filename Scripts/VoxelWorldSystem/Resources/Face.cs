@@ -1,5 +1,5 @@
 using Godot;
-
+namespace VoxelWorldSystem;
 public struct Face
 {
 	public Vector3I Direction {get;}

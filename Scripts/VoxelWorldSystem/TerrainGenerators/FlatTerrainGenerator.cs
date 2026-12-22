@@ -1,4 +1,5 @@
 using Godot;
+namespace VoxelWorldSystem;
 public partial class FlatTerrainGenerator : IGenerateChunk
 {
 	public Chunk GenerateChunk(Vector3I coordinate, ulong seed)

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 
+namespace VoxelWorldSystem;
 public class Chunk
 {
 	public const byte SIZE = 16;
