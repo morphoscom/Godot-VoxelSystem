@@ -21,7 +21,6 @@ public partial class WorldManager : Node
 		_seed = _randomNumberGenerator.Seed;
 	}
 
-	// проходиться только по бокову срезу чанка чтобы обновить соседний чанк [-]
 	private void UpdateNeighborMesh(Vector3I coordinate, Chunk chunk)
 	{
 		Dictionary<Vector3I,Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
@@ -47,8 +46,6 @@ public partial class WorldManager : Node
 		{
 			_chunkTaskScheduler.AddChunk(coordinate);
 		}
-
-		//CreateChunkAndMesh(coordinatesToAdd);
 		
 		RemoveChunkAndMesh(coordinatesToRemove);
 	}

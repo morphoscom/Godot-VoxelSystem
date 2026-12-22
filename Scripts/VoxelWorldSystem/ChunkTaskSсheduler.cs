@@ -72,9 +72,11 @@ public class ChunkTaskScheduler
 
 			_activeTasks++;
 
-			Task<Chunk> task = Task.Run(() =>
+			Task<DataMesh> task = Task.Run(() =>
 			{
-				return _terrainGenerator.GenerateChunk(coordinate, _seed);
+				Chunk chunk = _terrainGenerator.GenerateChunk(coordinate, _seed);
+				ArrayMesh
+				return 
 			});
 
 			ChunkTask chunkTask = new() {Coordinate = coordinate, Task = task};
