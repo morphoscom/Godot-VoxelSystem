@@ -2,7 +2,7 @@ namespace VoxelSystem;
 public struct Voxel
 {
 	public VoxelTypeEnum Type;
-	public bool isSolid = false;
+	public bool isSolid;
 
 	public Voxel(VoxelTypeEnum voxelType)
 	{
