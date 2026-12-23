@@ -5,13 +5,9 @@ namespace VoxelSystem;
 
 public partial class WorldManager : Node
 {
- 	//private ChunkTracker _chunkTracker = new();
 	private ChunkStorage _chunkStorage;
 	private ITerrainGenerator _terrainGenerator;
 	private ChunkTracker _chunkTracker;
-	//private ChunkRenderer _chunkRenderer;
-	//rivate IGenerateChunk _terrainGenerator = new FlatTerrainGenerator();
-	//private ChunkTaskScheduler _chunkTaskScheduler;
 	
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private int _seed;
@@ -30,6 +26,16 @@ public partial class WorldManager : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        _chunkTracker.Update();
+        (List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove) = _chunkTracker.Update();
+
+		Dictionary<Vector3I,Chunk> Chunks = new();
+		foreach (Vector2I column in columnsToAdd)
+		{
+			Dictionary<Vector3I, Chunk> newChunks = _terrainGenerator.GenerateChunk(column);
+			foreach ((Vector3I coordinate, Chunk chunk) in newChunks)
+			{
+				Chunks.Add(coordinate,chunk);
+			}
+		}
     }
 }

@@ -37,7 +37,6 @@ public class ChunkTracker
 		return TargetChunkCoordinateChanged();
 	}
 
-	// должны быть хешсеты вместо листов
 	private (List<Vector2I>, List<Vector2I>) TargetChunkCoordinateChanged()
 	{
 		List<Vector2I> newCoordinatesInCircle = new();
