@@ -14,15 +14,17 @@ public partial class WorldManager : Node
 
 	public void UpdateChunks(List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove)
 	{
-		Dictionary<Vector3I,Chunk> Chunks = new();
-		foreach (Vector2I column in columnsToAdd)
+		foreach (Vector2I columnToAdd in columnsToAdd)
 		{
-			Dictionary<Vector3I, Chunk> newChunks = _terrainGenerator.GenerateChunk(column);
-			foreach ((Vector3I coordinate, Chunk chunk) in newChunks)
+			Dictionary<Vector3I,Chunk> chunks = _terrainGenerator.GenerateChunk(columnToAdd);
+
+			foreach ((Vector3I coordinate, Chunk chunk) in chunks)
 			{
-				Chunks.Add(coordinate,chunk);
-				DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(coordinate),
-					Quaternion.Identity, new Vector3(16, 16, 16), Colors.Blue, false, 5f);
+				_chunkStorage.AddChunk(coordinate, chunk);
+
+				Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
+
+				ArrayMesh arrayMesh = ChunkMesher.BuildMesh(coordinate, chunk, neighborChunks);	
 			}
 		}
 	}
@@ -35,6 +37,8 @@ public partial class WorldManager : Node
 		{
 			UpdateChunks(columnCoordsToAdd, columnCoordsToRemove);
 		}
+
+		//
     }
 
 	public override void _Ready()

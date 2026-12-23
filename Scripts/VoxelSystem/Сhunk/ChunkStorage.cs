@@ -15,6 +15,19 @@ public class ChunkStorage
 		_chunks.Add(coordinate, chunk);
 	}
 
+	/*
+	public void AddChunks(Dictionary<Vector3I, Chunk> chunks)
+	{
+		foreach ((Vector3I coordinate, Chunk chunk) in chunks)
+		{
+			if (_chunks.ContainsKey(coordinate))
+				throw new ArgumentException($"Чанк по координатам {coordinate} уже существует.");
+
+			_chunks.Add(coordinate, chunk);
+		}
+	}
+	*/
+
 	public void RemoveChunk(Vector3I coordinate)
 	{
 		if(!_chunks.ContainsKey(coordinate))
