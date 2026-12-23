@@ -23,58 +23,79 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 
 	public Dictionary<Vector3I,Chunk> GenerateChunk(Vector2I columnCoord)
 	{
-		Vector2I columnPos = ChunkStorage.CoordinateToPosition(columnCoord);
+		Vector2I columnPos = ChunkStorage.CoordToPos(columnCoord);
 
-		Dictionary<Vector3I, Chunk> newChunks = new();
-
-		// Здесь получаем координаты высот, мин и макс высота на чанк
+		int minVoxelPosY = int.MaxValue;
+		int maxVoxelPosY = int.MinValue;
+		Dictionary<Vector2I, int> heightCoords = new();
+		//Получить координаты высот, мин и макс высота поверхности
 		for (int voxelColumnX = 0; voxelColumnX <= Chunk.SIZE - 1; voxelColumnX++)
 		{
 			for (int voxelColumnZ = 0; voxelColumnZ <= Chunk.SIZE - 1; voxelColumnZ++)
 			{
 				
-				Vector2I voxelColumnCoord = new Vector2I(voxelColumnX,voxelColumnZ);
+				Vector2I voxelColumnCoord = new Vector2I(voxelColumnX, voxelColumnZ);
 				//Получаем Y колонны вокселя
 				int noisePosY = GetVoxelYValue(columnPos + voxelColumnCoord);
 
-				int chunkCoordY = ChunkStorage.PositionToCoordinate(noisePosY);
-				Vector3I chunkCoord = new Vector3I(columnCoord.X,chunkCoordY,columnCoord.Y);
-				if (!newChunks.TryGetValue(chunkCoord, out Chunk chunk))
-					chunk = new Chunk();
-					newChunks[chunkCoord] = chunk;
+				heightCoords.Add(columnPos + voxelColumnCoord, noisePosY);
+						
+				minVoxelPosY = Math.Min(minVoxelPosY, noisePosY);
+				maxVoxelPosY = Math.Max(maxVoxelPosY, noisePosY);
+			}
+		}
 
-				for (int voxelCoordY = 0; voxelCoordY <= Chunk.SIZE - 1; voxelCoordY++)
+		//Заполнить словарь чанками 
+		Dictionary<Vector3I, Chunk> chunks = new();
+		for (int chunkCoordY = ChunkStorage.PosToCoord(minVoxelPosY); chunkCoordY <= ChunkStorage.PosToCoord(maxVoxelPosY); chunkCoordY++)
+			chunks.Add(new Vector3I(columnCoord.X, chunkCoordY, columnCoord.Y), new Chunk());
+
+
+		for (int voxelColumnX = 0; voxelColumnX <= Chunk.SIZE - 1; voxelColumnX++)
+		{
+			for (int voxelColumnZ = 0; voxelColumnZ <= Chunk.SIZE - 1; voxelColumnZ++)
+			{
+				Vector2I voxelColumnCoord = new Vector2I(voxelColumnX, voxelColumnZ);
+			 	int	noisePosY = heightCoords[columnPos + voxelColumnCoord];
+
+				foreach ((Vector3I chunkCoord, Chunk chunk) in chunks)
 				{
-					Vector3I voxelCoord = new Vector3I(voxelColumnX, voxelCoordY, voxelColumnZ);
-					int voxelPosY = ChunkStorage.CoordinateToPosition(chunkCoordY) + voxelCoordY;
-					int depth = noisePosY - voxelPosY;
+					Vector3I chunkPos = ChunkStorage.CoordToPos(chunkCoord);
 
-					if (depth < 0)
+					for (int voxelCoordY = 0; voxelCoordY <= Chunk.SIZE - 1; voxelCoordY++)
 					{
-						continue;
-					}
-					else if(depth == 0)
-					{
-						chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Grass));
-						DebugDraw3D.DrawBox(ChunkStorage.CoordinateToPosition(chunkCoord) + voxelCoord,
-											Quaternion.Identity, new Vector3(1,1,1), Colors.Green, false, 5f);
-					}
-					else if(depth <= 5)
-					{
-						chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Dirt));
-						DebugDraw3D.DrawBox(ChunkStorage.CoordinateToPosition(chunkCoord) + voxelCoord,
-											Quaternion.Identity, new Vector3(1,1,1), Colors.Brown, false, 5f);
-					}
-					else if(depth > 5)
-					{
-						chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Stone));
-						DebugDraw3D.DrawBox(ChunkStorage.CoordinateToPosition(chunkCoord) + voxelCoord,
-											Quaternion.Identity, new Vector3(1,1,1), Colors.Gray, false, 5f);
+						Vector3I voxelCoord = new Vector3I(voxelColumnX, voxelCoordY, voxelColumnZ);
+						int voxelPosY = chunkPos.Y + voxelCoordY;
+
+						int height = voxelPosY - noisePosY; 
+
+						if (height > 0)
+						{
+							continue;
+						}
+						else if(height == 0)
+						{
+							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Grass));
+							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
+												Quaternion.Identity, new Vector3(1,1,1), Colors.Green, false, 5f);
+						}
+						else if(height >= -5)
+						{
+							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Dirt));
+							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
+												Quaternion.Identity, new Vector3(1,1,1), Colors.Brown, false, 5f);
+						}
+						else if(height < -5)
+						{
+							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Stone));
+							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
+												Quaternion.Identity, new Vector3(1,1,1), Colors.Gray, false, 5f);
+						}
 					}
 				}
-			}	
+			}
 		}	
 
-		return newChunks;
+		return chunks;
 	}
 }

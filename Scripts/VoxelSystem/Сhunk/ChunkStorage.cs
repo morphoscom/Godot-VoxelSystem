@@ -49,35 +49,32 @@ public class ChunkStorage
 		return neighborChunks;
 	}
 
-	public static int PositionToCoordinate(float value)
+	public static int PosToCoord(float value)
 	{
 		return Mathf.FloorToInt(value / Chunk.SIZE);
 	}
-	public static Vector2I PositionToCoordinate(Vector2I position)
+	public static Vector2I PosToCoord(Vector2 position)
 	{
-		return new Vector2I(PositionToCoordinate(position.X),
-							PositionToCoordinate(position.Y));
+		return new Vector2I(PosToCoord(position.X),
+							PosToCoord(position.Y));
 	}
-	public static Vector3I PositionToCoordinate(Vector3I position)
+	public static Vector3I PosToCoord(Vector3 position)
 	{
-		return new Vector3I(PositionToCoordinate(position.X),
-							PositionToCoordinate(position.Y),
-							PositionToCoordinate(position.Z));
+		return new Vector3I(PosToCoord(position.X),
+							PosToCoord(position.Y),
+							PosToCoord(position.Z));
 	}
 
-	public static int CoordinateToPosition(int value)
+	public static int CoordToPos(int value)
 	{
 		return value * Chunk.SIZE;
 	}
-	public static Vector2I CoordinateToPosition(Vector2I position)
+	public static Vector2I CoordToPos(Vector2I position)
 	{
-		return new Vector2I(CoordinateToPosition(position.X),
-							CoordinateToPosition(position.Y));
+		return position * Chunk.SIZE;
 	}
-	public static Vector3I CoordinateToPosition(Vector3I position)
+	public static Vector3I CoordToPos(Vector3I position)
 	{
-		return new Vector3I(CoordinateToPosition(position.X),
-							CoordinateToPosition(position.Y),
-							CoordinateToPosition(position.Z));
+		return position * Chunk.SIZE;
 	}
 }

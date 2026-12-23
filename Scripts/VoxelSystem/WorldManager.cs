@@ -21,16 +21,20 @@ public partial class WorldManager : Node
 			foreach ((Vector3I coordinate, Chunk chunk) in newChunks)
 			{
 				Chunks.Add(coordinate,chunk);
+				DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(coordinate),
+					Quaternion.Identity, new Vector3(16, 16, 16), Colors.Blue, false, 5f);
 			}
 		}
 	}
 
     public override void _PhysicsProcess(double delta)
     {
-        (List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove) = _chunkTracker.Update();
+        (List<Vector2I> columnCoordsToAdd, List<Vector2I> columnCoordsToRemove) = _chunkTracker.Update();
 
-		if (columnsToAdd.Count != 0 && columnsToRemove.Count != 0)
-			UpdateChunks(columnsToAdd, columnsToRemove);
+		if (columnCoordsToAdd.Count != 0 || columnCoordsToRemove.Count != 0)
+		{
+			UpdateChunks(columnCoordsToAdd, columnCoordsToRemove);
+		}
     }
 
 	public override void _Ready()
@@ -42,7 +46,6 @@ public partial class WorldManager : Node
 		_terrainGenerator = new NoiseTerrainGenerator(_seed);
 		
 		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
-		_chunkTracker = new();
-		_chunkTracker.Target = target;
+		_chunkTracker = new() {Target = target};
     }
 }

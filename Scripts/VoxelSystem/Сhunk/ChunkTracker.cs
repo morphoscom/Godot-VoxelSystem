@@ -8,7 +8,7 @@ public class ChunkTracker
 	private bool _isUpdate = true;
 	private bool _isFirst = true;
 	private Vector3I _targetChunkCoordinate = Vector3I.Zero;
-	private List<Vector2I> _coordinatesInCircle = new();
+	private List<Vector2I> _columnCoordsInCircle = new();
 
 	public Node3D Target {get;set;} = null; 
 	public int Radius {get;set;} = 2;
@@ -23,12 +23,10 @@ public class ChunkTracker
 
 		Vector3 targetPosition = Target.GlobalPosition;
 
-		Vector3I newTargetChunkCoordinate = new Vector3I(Mathf.FloorToInt(targetPosition.X / Chunk.SIZE),
-											Mathf.FloorToInt(targetPosition.Y / Chunk.SIZE),
-											Mathf.FloorToInt(targetPosition.Z / Chunk.SIZE));
+		Vector3I newTargetChunkCoordinate = ChunkStorage.PosToCoord(targetPosition);
 
 		if (_targetChunkCoordinate == newTargetChunkCoordinate && !_isFirst)
-			return (new(), new());;
+			return (new(), new());
 
 		_isFirst = false;
 
@@ -39,45 +37,43 @@ public class ChunkTracker
 
 	private (List<Vector2I>, List<Vector2I>) TargetChunkCoordinateChanged()
 	{
-		List<Vector2I> newCoordinatesInCircle = new();
+		List<Vector2I> newColumnCoordsInCircle = new();
 
-		for(int chunkCoordX = _targetChunkCoordinate.X - Radius; chunkCoordX <= _targetChunkCoordinate.X + Radius; chunkCoordX++)
+		for(int columnCoordX = _targetChunkCoordinate.X - Radius; columnCoordX <= _targetChunkCoordinate.X + Radius; columnCoordX++)
 		{
-			for(int chunkCoordZ = _targetChunkCoordinate.Z - Radius; chunkCoordZ <= _targetChunkCoordinate.Z + Radius; chunkCoordZ++)
+			for(int columnCoordZ = _targetChunkCoordinate.Z - Radius; columnCoordZ <= _targetChunkCoordinate.Z + Radius; columnCoordZ++)
 			{
-				int dx = chunkCoordX - _targetChunkCoordinate.X;
-				int dz = chunkCoordZ - _targetChunkCoordinate.Z;
+				int dx = columnCoordX - _targetChunkCoordinate.X;
+				int dz = columnCoordZ - _targetChunkCoordinate.Z;
 
 				if (dx * dx + dz * dz <= Radius * Radius)
 				{
-					newCoordinatesInCircle.Add(new Vector2I(chunkCoordX, chunkCoordZ));
+					newColumnCoordsInCircle.Add(new Vector2I(columnCoordX, columnCoordZ));
 				}
 			}
 		}
 
-		List<Vector2I> coordinatesToAdd = new();
-		List<Vector2I> coordinatesToRemove = new();
+		List<Vector2I> columnCoordsToAdd = new();
+		List<Vector2I> columnCoordsToRemove = new();
 
-		foreach (Vector2I coordinate in newCoordinatesInCircle)
+		foreach (Vector2I coordinate in newColumnCoordsInCircle)
 		{
-			if (!_coordinatesInCircle.Contains(coordinate))
+			if (!_columnCoordsInCircle.Contains(coordinate))
 			{
-				// chunks to add
-				coordinatesToAdd.Add(coordinate);
+				columnCoordsToAdd.Add(coordinate);
 			}
 		}
 
-		foreach (Vector2I coordinate in _coordinatesInCircle)
+		foreach (Vector2I coordinate in _columnCoordsInCircle)
 		{
-			if (!newCoordinatesInCircle.Contains(coordinate))
+			if (!newColumnCoordsInCircle.Contains(coordinate))
 			{
-				// chunks to add
-				coordinatesToRemove.Add(coordinate);
+				columnCoordsToRemove.Add(coordinate);
 			}
 		}
 
-		_coordinatesInCircle = newCoordinatesInCircle;
-
-		return (coordinatesToAdd, coordinatesToRemove);
+		_columnCoordsInCircle = newColumnCoordsInCircle;
+		
+		return (columnCoordsToAdd, columnCoordsToRemove);
 	}
 }
