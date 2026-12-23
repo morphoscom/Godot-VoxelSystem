@@ -51,17 +51,33 @@ public class ChunkStorage
 
 	public static int PositionToCoordinate(float value)
 	{
-		return Mathf.FloorToInt(value / 10f);
+		return Mathf.FloorToInt(value / Chunk.SIZE);
 	}
-	public static Vector2I PositionToCoordinate(Vector2 position)
+	public static Vector2I PositionToCoordinate(Vector2I position)
 	{
 		return new Vector2I(PositionToCoordinate(position.X),
 							PositionToCoordinate(position.Y));
 	}
-	public static Vector3I PositionToCoordinate(Vector3 position)
+	public static Vector3I PositionToCoordinate(Vector3I position)
 	{
 		return new Vector3I(PositionToCoordinate(position.X),
 							PositionToCoordinate(position.Y),
 							PositionToCoordinate(position.Z));
+	}
+
+	public static int CoordinateToPosition(int value)
+	{
+		return value * Chunk.SIZE;
+	}
+	public static Vector2I CoordinateToPosition(Vector2I position)
+	{
+		return new Vector2I(CoordinateToPosition(position.X),
+							CoordinateToPosition(position.Y));
+	}
+	public static Vector3I CoordinateToPosition(Vector3I position)
+	{
+		return new Vector3I(CoordinateToPosition(position.X),
+							CoordinateToPosition(position.Y),
+							CoordinateToPosition(position.Z));
 	}
 }

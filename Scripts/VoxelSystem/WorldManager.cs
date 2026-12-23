@@ -26,6 +26,7 @@ public partial class WorldManager : Node
 		_seed = (int)_randomNumberGenerator.Seed;
 		_terrainGenerator = new NoiseTerrainGenerator(_seed);
 		
+		_chunkTracker = new(_terrainGenerator);
 		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
 		_chunkTracker.Target = target;
 		/*

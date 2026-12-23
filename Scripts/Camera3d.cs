@@ -82,7 +82,7 @@ public partial class Camera3d : Camera3D
             direction += Vector3.Down;
 
         if (Input.IsKeyPressed(Key.Shift))
-            MoveSpeed = MoveSpeed * 3;
+            MoveSpeed = MoveSpeed * 5;
 
         direction = direction.Normalized();
 

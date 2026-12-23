@@ -82,7 +82,7 @@ public partial class WorldManager : Node
 		_chunkTracker.Start();
 
 		WorldProfiler.SubscribeToGDLoggerWatch();
-		WorldProfiler.AddChunkTrackerConsoleComands(_chunkTracker);
+		//WorldProfiler.AddChunkTrackerConsoleComands(_chunkTracker);
 		WorldProfiler.AddWorldProfilerConsoleComands();
     }
 

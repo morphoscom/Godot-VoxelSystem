@@ -16,7 +16,7 @@ public class ChunkTracker
 	}
 
 	public Node3D Target {get;set;} = null; 
-	public int Radius {get;set;} = 5;
+	public int Radius {get;set;} = 1;
 
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
@@ -56,25 +56,27 @@ public class ChunkTracker
 
 				if (dx * dx + dz * dz <= Radius * Radius)
 				{
-					int minVoxelPosY = -1 * _terrainGenerator.Amplitude + _terrainGenerator.Offset;
-					int maxVoxelPosY = 1 * _terrainGenerator.Amplitude + _terrainGenerator.Offset;
-
+					int minVoxelPosY = int.MaxValue;
+					int maxVoxelPosY = int.MinValue;
+					
+					// Здесь получаем координаты высот
 					Dictionary<Vector2I, int> heightCoords = new();
-					for (int voxelCoordX = 0; voxelCoordX >= Chunk.SIZE - 1; voxelCoordX++)
+					for (int voxelCoordX = 0; voxelCoordX <= Chunk.SIZE - 1; voxelCoordX++)
 					{
-						for (int voxelCoordZ = 0; voxelCoordZ >= Chunk.SIZE - 1; voxelCoordZ++)
+						for (int voxelCoordZ = 0; voxelCoordZ <= Chunk.SIZE - 1; voxelCoordZ++)
 						{
 							int voxelPosY = _terrainGenerator.GetVoxelYValue(
-								Chunk.CoordinateToPosition(new Vector2I(chunkCoordX,chunkCoordZ)));
+								Chunk.CoordinateToPosition(new Vector2I(chunkCoordX,chunkCoordZ)) +
+															new Vector2I(voxelCoordX,voxelCoordZ));
 
 							heightCoords.Add(new Vector2I(voxelCoordX,voxelCoordZ), voxelPosY);
-
-							minVoxelPosY = Math.Min(maxVoxelPosY, voxelPosY);
-							maxVoxelPosY = Math.Max(minVoxelPosY, voxelPosY);
+						
+							minVoxelPosY = Math.Min(minVoxelPosY, voxelPosY);
+							maxVoxelPosY = Math.Max(maxVoxelPosY, voxelPosY);
 						}
 					}
 
-					Dictionary<Vector3I, Chunk> newChunks = new();
+					//Dictionary<Vector3I, Chunk> newChunks = new();
 					for (int ChunkCoordY = ChunkStorage.PositionToCoordinate(maxVoxelPosY);
 								ChunkCoordY >= ChunkStorage.PositionToCoordinate(minVoxelPosY);
 								ChunkCoordY--)
@@ -82,21 +84,32 @@ public class ChunkTracker
 						Vector3I chunkCoordinate = new(chunkCoordX, ChunkCoordY, chunkCoordZ);
 						Chunk newChunk = new Chunk();
 
-						for(int x = 0; x >= Chunk.SIZE - 1; x++)
+						for(int x = 0; x <= Chunk.SIZE - 1; x++)
 						{
-							for(int z = 0; z >= Chunk.SIZE - 1; z++)
+							for(int z = 0; z <= Chunk.SIZE - 1; z++)
 							{
-								if(!heightCoords.TryGetValue(new Vector2I(x,z), out int y))
+								if(!heightCoords.TryGetValue(new Vector2I(x,z), out int voxelPosY))
 									throw new KeyNotFoundException($"Высота под координатой {new Vector2I(x,z)} не найдена.");
 
-								newChunk.AddVoxel(new Vector3I(x, y, z), new Voxel());
+								if (voxelPosY < ChunkStorage.CoordinateToPosition(chunkCoordinate.Y) ||
+									voxelPosY > ChunkStorage.CoordinateToPosition(chunkCoordinate.Y) + Chunk.SIZE)
+									continue;
+
+								int voxelCoordY = voxelPosY - ChunkStorage.CoordinateToPosition(chunkCoordinate.Y);
+								newChunk.AddVoxel(new Vector3I(x, voxelCoordY, z), new Voxel());
+
+								DebugDraw3D.DrawBox(new Vector3I(x,voxelCoordY,z) + ChunkStorage.CoordinateToPosition(chunkCoordinate),Quaternion.Identity,
+									new Vector3(1, 1, 1), Colors.Green, false, 15.0F);
 							}
 						} 
-						
-						DebugDraw3D.DrawBox(chunkCoordinate,Quaternion.Identity,
-							new Vector3(15.9F, 15.9F, 15.9F), Colors.Blue, false, 15.0F);
 
-						newChunks.Add(chunkCoordinate, newChunk);
+						GD.Print($"{maxVoxelPosY} макс высота вокселя");
+						GD.Print($"{minVoxelPosY} мин высота вокселя");
+						GD.Print($"{ChunkCoordY} высота чанка");
+						DebugDraw3D.DrawBox(ChunkStorage.CoordinateToPosition(new Vector3I(chunkCoordX,ChunkCoordY,chunkCoordZ)),Quaternion.Identity,
+							new Vector3(16, 16, 16), Colors.Green, false, 15.0F);
+
+						//newChunks.Add(chunkCoordinate, newChunk);
 					}
 				}
 			}
