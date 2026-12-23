@@ -12,22 +12,8 @@ public partial class WorldManager : Node
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private int _seed;
 
-	public override void _Ready()
-    {
-		_chunkStorage = new();
-
-		_randomNumberGenerator.Randomize();
-		_seed = (int)_randomNumberGenerator.Seed;
-		_terrainGenerator = new NoiseTerrainGenerator(_seed);
-		
-		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
-		_chunkTracker.Target = target;
-    }
-
-    public override void _PhysicsProcess(double delta)
-    {
-        (List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove) = _chunkTracker.Update();
-
+	public void UpdateChunks(List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove)
+	{
 		Dictionary<Vector3I,Chunk> Chunks = new();
 		foreach (Vector2I column in columnsToAdd)
 		{
@@ -37,5 +23,26 @@ public partial class WorldManager : Node
 				Chunks.Add(coordinate,chunk);
 			}
 		}
+	}
+
+    public override void _PhysicsProcess(double delta)
+    {
+        (List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove) = _chunkTracker.Update();
+
+		if (columnsToAdd.Count != 0 && columnsToRemove.Count != 0)
+			UpdateChunks(columnsToAdd, columnsToRemove);
+    }
+
+	public override void _Ready()
+    {
+		_chunkStorage = new();
+
+		_randomNumberGenerator.Randomize();
+		_seed = (int)_randomNumberGenerator.Seed;
+		_terrainGenerator = new NoiseTerrainGenerator(_seed);
+		
+		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
+		_chunkTracker = new();
+		_chunkTracker.Target = target;
     }
 }

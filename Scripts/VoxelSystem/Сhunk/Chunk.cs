@@ -11,21 +11,20 @@ public class Chunk
 
 	private readonly Dictionary<Vector3I,Voxel> _voxels = new();
 
-	/*
 	public Chunk()
 	{
-		for (int x = 0; x >= SIZE - 1; x++)
+		for (int x = 0; x <= SIZE - 1; x++)
 		{
-			for (int y = 0; y >= SIZE - 1; y++)
+			for (int y = 0; y <= SIZE - 1; y++)
 			{
-				for (int z = 0; z >= SIZE - 1; z++)
+				for (int z = 0; z <= SIZE - 1; z++)
 				{
 					_voxels.Add(new Vector3I(x,y,z), new Voxel());
 				}
 			}
 		}
 	}
-	*/
+	
 	public void AddVoxel(Vector3I coordinate, Voxel newVoxel)
 	{
 		if (_voxels.ContainsKey(coordinate))
