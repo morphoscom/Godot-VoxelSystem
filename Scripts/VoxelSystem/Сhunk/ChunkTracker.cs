@@ -8,7 +8,8 @@ public class ChunkTracker
 	private bool _isUpdate = true;
 	private bool _isFirst = true;
 	private Vector3I _targetChunkCoordinate = Vector3I.Zero;
-	private List<Vector2I> _columnCoordsInCircle = new();
+	private List<Vector2I> _storageColumnCoords = new();
+	private List<Vector2I> _renderColumnCoords = new();
 
 	public Node3D Target {get;set;} = null; 
 	public int Radius {get;set;} = 2;
@@ -16,7 +17,7 @@ public class ChunkTracker
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
 
-	public (List<Vector2I>, List<Vector2I>) Update()
+	public ((List<Vector2I>, List<Vector2I>),(List<Vector2I>, List<Vector2I>)) Update()
 	{
 		if (Target == null || _isUpdate == false)
 			return (new(), new());
@@ -35,45 +36,55 @@ public class ChunkTracker
 		return TargetChunkCoordinateChanged();
 	}
 
-	private (List<Vector2I>, List<Vector2I>) TargetChunkCoordinateChanged()
+	private ((List<Vector2I>, List<Vector2I>),(List<Vector2I>, List<Vector2I>)) TargetChunkCoordinateChanged()
 	{
-		List<Vector2I> newColumnCoordsInCircle = new();
+		List<Vector2I> newStorageColumnCoords = GetColumnCoords(1);
+		List<Vector2I> newRenderColumnCoords = GetColumnCoords();
 
-		for(int columnCoordX = _targetChunkCoordinate.X - Radius; columnCoordX <= _targetChunkCoordinate.X + Radius; columnCoordX++)
+		List<Vector2I> StorageCoordsToAdd = GetChanges(newStorageColumnCoords, _storageColumnCoords);
+		List<Vector2I> StorageCoordsToRemove = GetChanges(_storageColumnCoords, newStorageColumnCoords);
+		List<Vector2I> RenderCoordsToAdd = GetChanges(newRenderColumnCoords, _renderColumnCoords);
+		List<Vector2I> RenderCoordsToRemove = GetChanges(_renderColumnCoords, newRenderColumnCoords);
+
+		_storageColumnCoords = newStorageColumnCoords;
+		_renderColumnCoords = newRenderColumnCoords;
+		
+		return ((StorageCoordsToAdd, StorageCoordsToRemove),(RenderCoordsToAdd, RenderCoordsToRemove));
+	}
+
+	private List<Vector2I> GetColumnCoords(int offset = 0)
+	{
+		List<Vector2I> newColumnCoords = new();
+
+		for(int columnCoordX = _targetChunkCoordinate.X - Radius + offset; columnCoordX <= _targetChunkCoordinate.X + Radius + offset; columnCoordX++)
 		{
-			for(int columnCoordZ = _targetChunkCoordinate.Z - Radius; columnCoordZ <= _targetChunkCoordinate.Z + Radius; columnCoordZ++)
+			for(int columnCoordZ = _targetChunkCoordinate.Z - Radius + offset; columnCoordZ <= _targetChunkCoordinate.Z + Radius + offset; columnCoordZ++)
 			{
 				int dx = columnCoordX - _targetChunkCoordinate.X;
 				int dz = columnCoordZ - _targetChunkCoordinate.Z;
 
-				if (dx * dx + dz * dz <= Radius * Radius)
+				if (dx * dx + dz * dz <= (Radius + offset) * (Radius + offset))
 				{
-					newColumnCoordsInCircle.Add(new Vector2I(columnCoordX, columnCoordZ));
+					newColumnCoords.Add(new Vector2I(columnCoordX, columnCoordZ));
 				}
 			}
 		}
 
-		List<Vector2I> columnCoordsToAdd = new();
-		List<Vector2I> columnCoordsToRemove = new();
+		return newColumnCoords;
+	}
 
-		foreach (Vector2I coordinate in newColumnCoordsInCircle)
+	private List<Vector2I> GetChanges(List<Vector2I> newColumnCoords, List<Vector2I> columnCoords)
+	{
+		List<Vector2I> columnCoordsToChange = new();
+
+		foreach (Vector2I coordinate in newColumnCoords)
 		{
-			if (!_columnCoordsInCircle.Contains(coordinate))
+			if (!columnCoords.Contains(coordinate))
 			{
-				columnCoordsToAdd.Add(coordinate);
+				columnCoordsToChange.Add(coordinate);
 			}
 		}
 
-		foreach (Vector2I coordinate in _columnCoordsInCircle)
-		{
-			if (!newColumnCoordsInCircle.Contains(coordinate))
-			{
-				columnCoordsToRemove.Add(coordinate);
-			}
-		}
-
-		_columnCoordsInCircle = newColumnCoordsInCircle;
-		
-		return (columnCoordsToAdd, columnCoordsToRemove);
+		return columnCoordsToChange;
 	}
 }
