@@ -8,12 +8,7 @@ public class ChunkTracker
 	private bool _isUpdate = true;
 	private bool _isFirst = true;
 	private Vector3I _targetChunkCoordinate = Vector3I.Zero;
-	private ITerrainGenerator _terrainGenerator;
-
-	public ChunkTracker(ITerrainGenerator terrainGenerator)
-	{
-		_terrainGenerator = terrainGenerator;
-	}
+	private List<Vector2I> _coordinatesInCircle = new();
 
 	public Node3D Target {get;set;} = null; 
 	public int Radius {get;set;} = 1;
@@ -21,10 +16,10 @@ public class ChunkTracker
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
 
-	public void Update()
+	public (List<Vector2I>, List<Vector2I>) Update()
 	{
 		if (Target == null || _isUpdate == false)
-			return;
+			return (new(), new());
 
 		Vector3 targetPosition = Target.GlobalPosition;
 
@@ -33,19 +28,19 @@ public class ChunkTracker
 											Mathf.FloorToInt(targetPosition.Z / Chunk.SIZE));
 
 		if (_targetChunkCoordinate == newTargetChunkCoordinate && !_isFirst)
-			return;
+			return (new(), new());;
 
 		_isFirst = false;
 
 		_targetChunkCoordinate = newTargetChunkCoordinate;
 
-		TargetChunkCoordinateChanged();
+		return TargetChunkCoordinateChanged();
 	}
 
 	// должны быть хешсеты вместо листов
-	private void TargetChunkCoordinateChanged()
+	private (List<Vector2I>, List<Vector2I>) TargetChunkCoordinateChanged()
 	{
-		Dictionary<Vector3I,Chunk> chunkToAdd = new();
+		List<Vector2I> newCoordinatesInCircle = new();
 
 		for(int chunkCoordX = _targetChunkCoordinate.X - Radius; chunkCoordX <= _targetChunkCoordinate.X + Radius; chunkCoordX++)
 		{
@@ -56,9 +51,11 @@ public class ChunkTracker
 
 				if (dx * dx + dz * dz <= Radius * Radius)
 				{
+					newCoordinatesInCircle.Add(new Vector2I(chunkCoordX, chunkCoordZ));
+					/*
 					int minVoxelPosY = int.MaxValue;
 					int maxVoxelPosY = int.MinValue;
-					
+
 					// Здесь получаем координаты высот
 					Dictionary<Vector2I, int> heightCoords = new();
 					for (int voxelCoordX = 0; voxelCoordX <= Chunk.SIZE - 1; voxelCoordX++)
@@ -111,35 +108,34 @@ public class ChunkTracker
 
 						//newChunks.Add(chunkCoordinate, newChunk);
 					}
+					*/
 				}
 			}
 		}
 
-		/*
-		List<Vector3I> _coordinatesToAdd = new();
-		List<Vector3I> _coordinatesToRemove = new();
+		List<Vector2I> coordinatesToAdd = new();
+		List<Vector2I> coordinatesToRemove = new();
 
-		foreach (Vector3I coordinate in circleChunkCoordinates)
+		foreach (Vector2I coordinate in newCoordinatesInCircle)
 		{
-			if (!_visibleCoordinates.Contains(coordinate))
+			if (!_coordinatesInCircle.Contains(coordinate))
 			{
 				// chunks to add
-				_coordinatesToAdd.Add(coordinate);
+				coordinatesToAdd.Add(coordinate);
 			}
 		}
 
-		foreach (Vector3I coordinate in _visibleCoordinates)
+		foreach (Vector2I coordinate in _coordinatesInCircle)
 		{
-			if (!circleChunkCoordinates.Contains(coordinate))
+			if (!newCoordinatesInCircle.Contains(coordinate))
 			{
 				// chunks to add
-				_coordinatesToRemove.Add(coordinate);
+				coordinatesToRemove.Add(coordinate);
 			}
 		}
 
-		_visibleCoordinates = circleChunkCoordinates;
-		
-		CoordinatesChanged?.Invoke(_coordinatesToAdd,_coordinatesToRemove);
-		*/
+		_coordinatesInCircle = newCoordinatesInCircle;
+
+		return (coordinatesToAdd, coordinatesToRemove);
 	}
 }
