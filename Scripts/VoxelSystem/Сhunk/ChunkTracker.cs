@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
 namespace VoxelSystem;
@@ -17,17 +16,17 @@ public class ChunkTracker
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
 
-	public ((List<Vector2I>, List<Vector2I>),(List<Vector2I>, List<Vector2I>)) Update()
+	public ColumnCoordinate Update()
 	{
 		if (Target == null || _isUpdate == false)
-			return (new(), new());
+			return new();
 
 		Vector3 targetPosition = Target.GlobalPosition;
 
 		Vector3I newTargetChunkCoordinate = ChunkStorage.PosToCoord(targetPosition);
 
 		if (_targetChunkCoordinate == newTargetChunkCoordinate && !_isFirst)
-			return (new(), new());
+			return new();
 
 		_isFirst = false;
 
@@ -36,34 +35,39 @@ public class ChunkTracker
 		return TargetChunkCoordinateChanged();
 	}
 
-	private ((List<Vector2I>, List<Vector2I>),(List<Vector2I>, List<Vector2I>)) TargetChunkCoordinateChanged()
+	private ColumnCoordinate TargetChunkCoordinateChanged()
 	{
 		List<Vector2I> newStorageColumnCoords = GetColumnCoords(1);
 		List<Vector2I> newRenderColumnCoords = GetColumnCoords();
 
-		List<Vector2I> StorageCoordsToAdd = GetChanges(newStorageColumnCoords, _storageColumnCoords);
-		List<Vector2I> StorageCoordsToRemove = GetChanges(_storageColumnCoords, newStorageColumnCoords);
-		List<Vector2I> RenderCoordsToAdd = GetChanges(newRenderColumnCoords, _renderColumnCoords);
-		List<Vector2I> RenderCoordsToRemove = GetChanges(_renderColumnCoords, newRenderColumnCoords);
+		ColumnCoordinate columnCoordinate = new()
+		{
+			StorageAdded = GetChanges(newStorageColumnCoords, _storageColumnCoords),
+			StorageRemoved = GetChanges(_storageColumnCoords, newStorageColumnCoords),
+			RenderAdded = GetChanges(newRenderColumnCoords, _renderColumnCoords),
+			RenderRemoved = GetChanges(_renderColumnCoords, newRenderColumnCoords),
+		};
 
 		_storageColumnCoords = newStorageColumnCoords;
 		_renderColumnCoords = newRenderColumnCoords;
 		
-		return ((StorageCoordsToAdd, StorageCoordsToRemove),(RenderCoordsToAdd, RenderCoordsToRemove));
+		return columnCoordinate;
 	}
 
 	private List<Vector2I> GetColumnCoords(int offset = 0)
 	{
 		List<Vector2I> newColumnCoords = new();
 
-		for(int columnCoordX = _targetChunkCoordinate.X - Radius + offset; columnCoordX <= _targetChunkCoordinate.X + Radius + offset; columnCoordX++)
+		int radius = Radius + offset;
+
+		for(int columnCoordX = _targetChunkCoordinate.X - radius; columnCoordX <= _targetChunkCoordinate.X + radius; columnCoordX++)
 		{
-			for(int columnCoordZ = _targetChunkCoordinate.Z - Radius + offset; columnCoordZ <= _targetChunkCoordinate.Z + Radius + offset; columnCoordZ++)
+			for(int columnCoordZ = _targetChunkCoordinate.Z - radius; columnCoordZ <= _targetChunkCoordinate.Z + radius; columnCoordZ++)
 			{
 				int dx = columnCoordX - _targetChunkCoordinate.X;
 				int dz = columnCoordZ - _targetChunkCoordinate.Z;
 
-				if (dx * dx + dz * dz <= (Radius + offset) * (Radius + offset))
+				if (dx * dx + dz * dz <= radius * radius)
 				{
 					newColumnCoords.Add(new Vector2I(columnCoordX, columnCoordZ));
 				}
