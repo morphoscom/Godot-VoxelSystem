@@ -3,9 +3,8 @@ using Godot;
 
 namespace VoxelSystem;
 
-public class ColumnCoordinate
+public class ColumnCoordinates
 {
-    
     public List<Vector2I> StorageAdded { get; init; } = new();
     public List<Vector2I> StorageRemoved { get; init; } = new();
 

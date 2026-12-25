@@ -16,7 +16,7 @@ public class ChunkTracker
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
 
-	public ColumnCoordinate Update()
+	public ColumnCoordinates Update()
 	{
 		if (Target == null || _isUpdate == false)
 			return new();
@@ -35,12 +35,12 @@ public class ChunkTracker
 		return TargetChunkCoordinateChanged();
 	}
 
-	private ColumnCoordinate TargetChunkCoordinateChanged()
+	private ColumnCoordinates TargetChunkCoordinateChanged()
 	{
 		List<Vector2I> newStorageColumnCoords = GetColumnCoords(1);
 		List<Vector2I> newRenderColumnCoords = GetColumnCoords();
 
-		ColumnCoordinate columnCoordinate = new()
+		ColumnCoordinates columnCoordinate = new()
 		{
 			StorageAdded = GetChanges(newStorageColumnCoords, _storageColumnCoords),
 			StorageRemoved = GetChanges(_storageColumnCoords, newStorageColumnCoords),
