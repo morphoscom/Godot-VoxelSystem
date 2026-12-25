@@ -10,10 +10,10 @@ public class ChunkStorage
 	public void AddChunk(Vector3I coordinate, Chunk chunk)
 	{
 		Vector2I columnCoordinate = new Vector2I(coordinate.X, coordinate.Z);
-		
+
 		if (!_chunkColumns.TryGetValue(columnCoordinate, out Dictionary<Vector3I, Chunk> chunks))
 			chunks = new();
-			_chunkColumns[columnCoordinate] = new Dictionary<Vector3I, Chunk>();
+			_chunkColumns[columnCoordinate] = chunks;
 		
 		if (chunks.ContainsKey(coordinate))
 			throw new ArgumentException($"Чанк по координатам {coordinate} уже существует.");

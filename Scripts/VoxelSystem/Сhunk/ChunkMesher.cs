@@ -125,7 +125,7 @@ public static class ChunkMesher
 
                             Vector3I neighborVoxelPosition = voxelPosition + face.Direction;
 
-                            neighborVoxelCoordinate = neighborChunkPosition - neighborVoxelPosition;
+                            neighborVoxelCoordinate = neighborVoxelPosition - neighborChunkPosition;
 
                             if (!neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
                                 continue;

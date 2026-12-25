@@ -33,6 +33,7 @@ public partial class WorldManager : Node
 
 			foreach ((Vector3I coordinate, Chunk chunk) in chunks)
 			{
+				
 				Dictionary<Vector3I,Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
 
 				ArrayMesh arrayMesh = ChunkMesher.BuildMesh(coordinate, chunk, neighborChunks);
@@ -62,7 +63,7 @@ public partial class WorldManager : Node
 		_seed = (int)_randomNumberGenerator.Seed;
 		_terrainGenerator = new NoiseTerrainGenerator(_seed);
 		
-		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
+		Node3D target = GetNodeOrNull<Node3D>("../Camera3D");
 		_chunkTracker = new() {Target = target};
 
 		_chunkRenderer = new(this);
