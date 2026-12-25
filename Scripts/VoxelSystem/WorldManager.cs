@@ -8,36 +8,47 @@ public partial class WorldManager : Node
 	private ChunkStorage _chunkStorage;
 	private ITerrainGenerator _terrainGenerator;
 	private ChunkTracker _chunkTracker;
+	private ChunkRenderer _chunkRenderer;
 	
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private int _seed;
 
-	public void UpdateChunks(List<Vector2I> columnsToAdd, List<Vector2I> columnsToRemove)
+	// Стоит создать контейнеры и обробатывать чанки по столбцам
+	public void UpdateChunks(ColumnCoordinates columnCoordinates)
 	{
-		foreach (Vector2I columnToAdd in columnsToAdd)
+		foreach (Vector2I storageColumnsToAdd in columnCoordinates.StorageAdded)
 		{
-			Dictionary<Vector3I,Chunk> chunks = _terrainGenerator.GenerateChunk(columnToAdd);
+			Dictionary<Vector3I,Chunk> chunks = _terrainGenerator.GenerateChunk(storageColumnsToAdd);
 
 			foreach ((Vector3I coordinate, Chunk chunk) in chunks)
 			{
 				_chunkStorage.AddChunk(coordinate, chunk);
-
-				Dictionary<Vector3I, Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
-
-				ArrayMesh arrayMesh = ChunkMesher.BuildMesh	
 			}
-			
 
+		}
+
+		foreach (Vector2I renderColumnsToAdd in columnCoordinates.RenderAdded)
+		{
+			Dictionary<Vector3I,Chunk> chunks = _chunkStorage.GetColumnChunks(renderColumnsToAdd);
+
+			foreach ((Vector3I coordinate, Chunk chunk) in chunks)
+			{
+				Dictionary<Vector3I,Chunk> neighborChunks = _chunkStorage.GetNeighborChunks(coordinate);
+
+				ArrayMesh arrayMesh = ChunkMesher.BuildMesh(coordinate, chunk, neighborChunks);
+
+				_chunkRenderer.AddMesh(coordinate, arrayMesh);
+			}
 		}
 	}
 
     public override void _PhysicsProcess(double delta)
     {
-        (List<Vector2I> columnCoordsToAdd, List<Vector2I> columnCoordsToRemove) = _chunkTracker.Update();
+        ColumnCoordinates columnCoordinates = _chunkTracker.Update();
 
-		if (columnCoordsToAdd.Count != 0 || columnCoordsToRemove.Count != 0)
+		if (columnCoordinates.StorageAdded.Count != 0 || columnCoordinates.StorageRemoved.Count != 0)
 		{
-			UpdateChunks(columnCoordsToAdd, columnCoordsToRemove);
+			UpdateChunks(columnCoordinates);
 		}
 
 		//
@@ -53,5 +64,7 @@ public partial class WorldManager : Node
 		
 		Node3D target = GetNodeOrNull<Node3D>("Camera3D");
 		_chunkTracker = new() {Target = target};
+
+		_chunkRenderer = new(this);
     }
 }

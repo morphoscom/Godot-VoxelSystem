@@ -6,7 +6,6 @@ namespace VoxelSystem;
 public class ChunkStorage
 {
 	private readonly Dictionary<Vector2I, Dictionary<Vector3I, Chunk>> _chunkColumns = new();
-	private readonly Dictionary<Vector3I, Chunk> _chunks = new();
 
 	public void AddChunk(Vector3I coordinate, Chunk chunk)
 	{
@@ -16,7 +15,7 @@ public class ChunkStorage
 		if (chunks.ContainsKey(coordinate))
 			throw new ArgumentException($"Чанк по координатам {coordinate} уже существует.");
 
-		_chunks.Add(coordinate, chunk);
+		chunks.Add(coordinate, chunk);
 	}
 
 	public void RemoveChunk(Vector3I coordinate)
@@ -27,7 +26,7 @@ public class ChunkStorage
 		if (!chunks.ContainsKey(coordinate))
 			throw new ArgumentException($"Чанк по координатам {coordinate} не найден.");
 
-		_chunks.Remove(coordinate);
+		chunks.Remove(coordinate);
 	}
 
 	public Chunk GetChunk(Vector3I coordinate)
@@ -41,10 +40,10 @@ public class ChunkStorage
 		return chunk;
 	}
 
-	public Dictionary<Vector3I, Chunk> GetChunkColumn(Vector3I coordinate)
+	public Dictionary<Vector3I, Chunk> GetColumnChunks(Vector2I coordinate)
 	{
-		if (!_chunkColumns.TryGetValue(new Vector2I(coordinate.X, coordinate.Z), out Dictionary<Vector3I, Chunk> chunks))
-			throw new ArgumentException($"Столбец {new Vector2I(coordinate.X, coordinate.Z)} не найден.");
+		if (!_chunkColumns.TryGetValue(coordinate, out Dictionary<Vector3I, Chunk> chunks))
+			throw new ArgumentException($"Столбец по координатам {coordinate} не найден.");
 
 		return chunks;
 	}
@@ -90,17 +89,34 @@ public class ChunkStorage
 
 	public Dictionary<Vector3I, Chunk> GetNeighborChunks(Vector3I coordinate)
 	{
+		Vector2I coordinateXZ = new Vector2I(coordinate.X, coordinate.Z);
+		
 		Dictionary<Vector3I, Chunk> neighborChunks = new();
-
-		if (!_chunks.ContainsKey(coordinate))
-			throw new KeyNotFoundException("Чанк по координатам {coordinate} не найден.");
 
 		foreach (Vector3I neighborSide in Chunk.CHUNK_SIDES)
 		{
-			if (!_chunks.TryGetValue(neighborSide + coordinate, out Chunk neighborChunk))
-				continue;
+			Vector2I neighborSideXZ = new Vector2I(neighborSide.X, neighborSide.Z);
 
-			neighborChunks.Add(neighborSide + coordinate, neighborChunk);
+			if (neighborSide == Vector3I.Up || neighborSide == Vector3I.Down)
+			{
+				if (!_chunkColumns.TryGetValue(coordinateXZ, out Dictionary<Vector3I, Chunk> verticalChunks))
+					throw new KeyNotFoundException($"Столбец по координатам {new Vector2I(coordinate.X, coordinate.Z)} не найден.");
+
+				if (!verticalChunks.TryGetValue(coordinate + neighborSide, out Chunk verticalChunk))
+					continue;
+
+				neighborChunks.Add(coordinate + neighborSide, verticalChunk);
+			}
+			else
+			{
+				if (!_chunkColumns.TryGetValue(coordinateXZ + neighborSideXZ, out Dictionary<Vector3I, Chunk> horizontalChunks))
+					throw new KeyNotFoundException($"Столбец по координатам {new Vector2I(coordinate.X, coordinate.Z)} не найден.");
+
+				if (!horizontalChunks.TryGetValue(coordinate + neighborSide, out Chunk horizontalChunk))
+					continue;
+
+				neighborChunks.Add(coordinate + neighborSide, horizontalChunk);
+			}
 		}
 
 		return neighborChunks;

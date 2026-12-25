@@ -16,7 +16,7 @@ public class ChunkRenderer
         _parent = parent;
     }
 
-    public void AddMesh(ArrayMesh arrayMesh, Vector3I coordinate)
+    public void AddMesh(Vector3I coordinate, ArrayMesh arrayMesh)
     {
         MeshInstance3D meshInstance3D = new();
         {
