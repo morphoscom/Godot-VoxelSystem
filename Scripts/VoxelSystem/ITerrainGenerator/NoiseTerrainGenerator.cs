@@ -76,20 +76,14 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 						else if(height == 0)
 						{
 							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Grass));
-							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
-												Quaternion.Identity, new Vector3(1,1,1), Colors.Green, false, 5f);
 						}
 						else if(height >= -5)
 						{
 							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Dirt));
-							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
-												Quaternion.Identity, new Vector3(1,1,1), Colors.Brown, false, 5f);
 						}
 						else if(height < -5)
 						{
 							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Stone));
-							DebugDraw3D.DrawBox(ChunkStorage.CoordToPos(chunkCoord) + voxelCoord,
-												Quaternion.Identity, new Vector3(1,1,1), Colors.Gray, false, 5f);
 						}
 					}
 				}
