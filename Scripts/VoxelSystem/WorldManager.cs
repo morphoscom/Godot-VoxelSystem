@@ -41,6 +41,21 @@ public partial class WorldManager : Node
 				_chunkRenderer.AddMesh(coordinate, arrayMesh);
 			}
 		}
+
+		foreach (Vector2I storageColumnsToRemove in columnCoordinates.StorageRemoved)
+		{
+			_chunkStorage.RemoveColumnChunks(storageColumnsToRemove);
+		}
+
+		foreach (Vector2I renderColumnsToRemove in columnCoordinates.RenderRemoved)
+		{
+			Dictionary<Vector3I,Chunk> chunks = _chunkStorage.GetColumnChunks(renderColumnsToRemove);
+
+			foreach (Vector3I coordinate in chunks.Keys)
+			{
+				_chunkRenderer.RemoveMesh(coordinate);
+			}
+		}
 	}
 
     public override void _PhysicsProcess(double delta)

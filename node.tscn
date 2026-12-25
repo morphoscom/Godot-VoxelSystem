@@ -3,18 +3,14 @@
 [ext_resource type="Script" uid="uid://b3j61d4st3qo" path="res://Scripts/VoxelSystem/WorldManager.cs" id="1_j2q8x"]
 [ext_resource type="Script" uid="uid://bl35ekmds15k1" path="res://Scripts/Camera3d.cs" id="2_112p8"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_e2u21"]
-sky_top_color = Color(0, 0, 0, 1)
-sky_horizon_color = Color(0.0011901855, 0.15234375, 0, 1)
-ground_bottom_color = Color(0, 0, 0, 1)
-ground_horizon_color = Color(0.0011901855, 0.15234375, 0, 1)
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_gixoi"]
 
-[sub_resource type="Sky" id="Sky_feb5d"]
-sky_material = SubResource("ProceduralSkyMaterial_e2u21")
+[sub_resource type="Sky" id="Sky_run1c"]
+sky_material = SubResource("ProceduralSkyMaterial_gixoi")
 
 [sub_resource type="Environment" id="Environment_bss38"]
 background_mode = 2
-sky = SubResource("Sky_feb5d")
+sky = SubResource("Sky_run1c")
 glow_enabled = true
 
 [node name="Node" type="Node" unique_id=742278719]

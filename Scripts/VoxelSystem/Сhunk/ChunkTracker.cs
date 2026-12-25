@@ -11,7 +11,7 @@ public class ChunkTracker
 	private List<Vector2I> _renderColumnCoords = new();
 
 	public Node3D Target {get;set;} = null; 
-	public int Radius {get;set;} = 2;
+	public int Radius {get;set;} = 25;
 
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;

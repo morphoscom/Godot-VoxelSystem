@@ -31,6 +31,13 @@ public class ChunkStorage
 
 		chunks.Remove(coordinate);
 	}
+	public void RemoveColumnChunks(Vector2I coordinate)
+	{
+		if (!_chunkColumns.ContainsKey(coordinate))
+			throw new ArgumentException($"Столбец {coordinate} не найден.");
+
+		_chunkColumns.Remove(coordinate);
+	}
 
 	public Chunk GetChunk(Vector3I coordinate)
 	{
