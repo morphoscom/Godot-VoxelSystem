@@ -22,7 +22,7 @@ public class ChunkRenderer
         {
             meshInstance3D.Mesh = arrayMesh;
             meshInstance3D.MaterialOverride = standardMaterial3D;
-            meshInstance3D.Position = ChunkStorage.CoordToPos(coordinate);
+            meshInstance3D.Position = CoordUtils.CoordToPos(coordinate);
             meshInstance3D.Name = $"mesh_({coordinate.X},{coordinate.Y},{coordinate.Z})";
         }
 

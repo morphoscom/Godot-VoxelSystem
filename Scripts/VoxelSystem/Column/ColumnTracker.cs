@@ -2,7 +2,7 @@ using Godot;
 using System.Collections.Generic;
 
 namespace VoxelSystem;
-public class ChunkTracker
+public class ColumnTracker
 {
 	private bool _isUpdate = true;
 	private bool _isFirst = true;
@@ -11,7 +11,7 @@ public class ChunkTracker
 	private List<Vector2I> _renderColumnCoords = new();
 
 	public Node3D Target {get;set;} = null; 
-	public int Radius {get;set;} = 25;
+	public int Radius {get;set;} = 10;
 
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
@@ -23,7 +23,7 @@ public class ChunkTracker
 
 		Vector3 targetPosition = Target.GlobalPosition;
 
-		Vector3I newTargetChunkCoordinate = ChunkStorage.PosToCoord(targetPosition);
+		Vector3I newTargetChunkCoordinate = CoordUtils.PosToCoord(targetPosition);
 
 		if (_targetChunkCoordinate == newTargetChunkCoordinate && !_isFirst)
 			return new();

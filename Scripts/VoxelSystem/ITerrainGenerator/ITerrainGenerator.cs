@@ -7,6 +7,5 @@ public interface ITerrainGenerator
 {
 	public int Amplitude {get;}
 	public int Offset {get;}
-	public int GetVoxelYValue(Vector2I position);
-	Dictionary<Vector3I, Chunk> GenerateChunk(Vector2I coordinate);
+	public Column GenerateColumn(Vector2I coordinate);
 }

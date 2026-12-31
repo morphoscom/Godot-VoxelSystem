@@ -6,7 +6,14 @@ namespace VoxelSystem;
 
 public class NoiseTerrainGenerator : ITerrainGenerator
 {
-	private FastNoiseLite _fastNoiseLite = new();
+	private readonly FastNoiseLite _fastNoiseLite = new();
+
+	private readonly GeologicalLayer[] _geologicalLayers =
+	{
+		new(Voxel.VoxelTypeEnum.Air, -1),
+    	new(Voxel.VoxelTypeEnum.Grass, 0),
+    	new(Voxel.VoxelTypeEnum.Dirt, 4)
+	};
 
 	public NoiseTerrainGenerator(int seed)
 	{
@@ -15,81 +22,90 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 
 	public int Amplitude {get;} = 50;
 	public int Offset {get;} = 50;
+	public int MinHeight {get;} = 0;
+	public int MaxHeight {get;} = 300;
 
-	public int GetVoxelYValue(Vector2I position)
+	public Column GenerateColumn(Vector2I coordinate)
 	{
-		return Mathf.FloorToInt(_fastNoiseLite.GetNoise2D(position.X, position.Y) * Amplitude + Offset); 
+		ColumnHeightMap heightMap = GetHeightMap(CoordUtils.CoordToPos(coordinate));
+		
+		Column column = new();
+
+		//Заполнить столбец чанками и разделить поверхность от неба
+		for (int chunkCoordY = CoordUtils.PosToCoord(MaxHeight); chunkCoordY >= CoordUtils.PosToCoord(MinHeight); chunkCoordY--)
+		{
+			Vector3I chunkCoord = new Vector3I(coordinate.X, chunkCoordY, coordinate.Y);
+			Chunk chunk = new();
+
+			if (chunkCoordY > CoordUtils.PosToCoord(heightMap.MaxValue))
+			{
+				chunk.ChangeFillType(Voxel.VoxelTypeEnum.Air);
+			}
+			else
+			{
+				chunk.ChangeFillType(Voxel.VoxelTypeEnum.Stone);
+				DebugDraw3D.DrawBox(CoordUtils.CoordToPos(chunkCoord), Quaternion.Identity, new Vector3(16,16,16), Colors.Blue, false, 5f);
+			}
+
+			column.AddChunk(chunkCoord, chunk);
+
+			
+		}
+
+		//Устанавливаем верхий геологический слой
+		foreach ((Vector2I voxelCoordXZ, int noiseHeight) in heightMap.Heights)
+		{
+			int MaxHeight = CoordUtils.CoordToPos(CoordUtils.PosToCoord(heightMap.MaxValue)) + Chunk.SIZE - noiseHeight;
+			int previousDepth = -MaxHeight;
+			foreach (GeologicalLayer layer in _geologicalLayers)
+			{
+				for (int depth = previousDepth + 1; depth <= layer.MaxDepth; depth++)
+				{
+					int chunkCoordY = CoordUtils.PosToCoord(noiseHeight - depth);
+					Vector3I chunkCoord = new Vector3I(coordinate.X, chunkCoordY, coordinate.Y);
+
+					Chunk chunk = column.GetChunk(chunkCoord);
+
+					int voxelCoordY = noiseHeight - depth - CoordUtils.CoordToPos(chunkCoordY);
+					Vector3I voxelCoord = new Vector3I(voxelCoordXZ.X, voxelCoordY, voxelCoordXZ.Y);
+
+					Voxel voxel = new Voxel(layer.VoxelType);
+
+					chunk.AddVoxel(voxelCoord, voxel);
+				}
+
+				previousDepth = layer.MaxDepth;
+			}
+		}
+
+		return column;
 	}
 
-	public Dictionary<Vector3I,Chunk> GenerateChunk(Vector2I columnCoord)
+	//Получить координаты высот, мин и макс высота поверхности
+	private ColumnHeightMap GetHeightMap(Vector2I columnPos)
 	{
-		Vector2I columnPos = ChunkStorage.CoordToPos(columnCoord);
-
-		int minVoxelPosY = int.MaxValue;
-		int maxVoxelPosY = int.MinValue;
-		Dictionary<Vector2I, int> heightCoords = new();
-		//Получить координаты высот, мин и макс высота поверхности
+		ColumnHeightMap heightMap = new();
+		
 		for (int voxelColumnX = 0; voxelColumnX <= Chunk.SIZE - 1; voxelColumnX++)
 		{
 			for (int voxelColumnZ = 0; voxelColumnZ <= Chunk.SIZE - 1; voxelColumnZ++)
 			{
-				
 				Vector2I voxelColumnCoord = new Vector2I(voxelColumnX, voxelColumnZ);
 				//Получаем Y колонны вокселя
 				int noisePosY = GetVoxelYValue(columnPos + voxelColumnCoord);
 
-				heightCoords.Add(columnPos + voxelColumnCoord, noisePosY);
-						
-				minVoxelPosY = Math.Min(minVoxelPosY, noisePosY);
-				maxVoxelPosY = Math.Max(maxVoxelPosY, noisePosY);
+				heightMap.Heights.Add(voxelColumnCoord, noisePosY);
+
+				heightMap.MinValue = Math.Min(heightMap.MinValue, noisePosY);
+				heightMap.MaxValue = Math.Max(heightMap.MaxValue, noisePosY);
 			}
 		}
 
-		//Заполнить словарь чанками 
-		Dictionary<Vector3I, Chunk> chunks = new();
-		for (int chunkCoordY = ChunkStorage.PosToCoord(minVoxelPosY); chunkCoordY <= ChunkStorage.PosToCoord(maxVoxelPosY); chunkCoordY++)
-			chunks.Add(new Vector3I(columnCoord.X, chunkCoordY, columnCoord.Y), new Chunk());
+		return heightMap;
+	}
 
-
-		for (int voxelColumnX = 0; voxelColumnX <= Chunk.SIZE - 1; voxelColumnX++)
-		{
-			for (int voxelColumnZ = 0; voxelColumnZ <= Chunk.SIZE - 1; voxelColumnZ++)
-			{
-				Vector2I voxelColumnCoord = new Vector2I(voxelColumnX, voxelColumnZ);
-			 	int	noisePosY = heightCoords[columnPos + voxelColumnCoord];
-
-				foreach ((Vector3I chunkCoord, Chunk chunk) in chunks)
-				{
-					Vector3I chunkPos = ChunkStorage.CoordToPos(chunkCoord);
-
-					for (int voxelCoordY = 0; voxelCoordY <= Chunk.SIZE - 1; voxelCoordY++)
-					{
-						Vector3I voxelCoord = new Vector3I(voxelColumnX, voxelCoordY, voxelColumnZ);
-						int voxelPosY = chunkPos.Y + voxelCoordY;
-
-						int height = voxelPosY - noisePosY; 
-
-						if (height > 0)
-						{
-							continue;
-						}
-						else if(height == 0)
-						{
-							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Grass));
-						}
-						else if(height >= -5)
-						{
-							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Dirt));
-						}
-						else if(height < -5)
-						{
-							chunk.SetVoxel(voxelCoord, new Voxel(Voxel.VoxelTypeEnum.Stone));
-						}
-					}
-				}
-			}
-		}	
-
-		return chunks;
+	private int GetVoxelYValue(Vector2I position)
+	{
+		return Mathf.FloorToInt(_fastNoiseLite.GetNoise2D(position.X, position.Y) * Amplitude + Offset); 
 	}
 }

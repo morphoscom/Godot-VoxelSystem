@@ -24,7 +24,7 @@ public static class ChunkMesher
             Normal = normal;
         }
     }
-    private static readonly Face[] _faces =
+    private static readonly Face[] _voxelFaces =
     {
         // Right (+X)
         new(
@@ -87,10 +87,81 @@ public static class ChunkMesher
         )
     }; 
 
+    private static readonly Face[] _chunkFaces =
+    {
+        // Right (+X)
+        new(
+            new Vector3I(1, 0, 0),
+            new Vector3(16, 0, 0),
+            new Vector3(16, 16, 0),
+            new Vector3(16, 16, 16),
+            new Vector3(16, 0, 16),
+            Vector3.Right
+        ),
+
+        // Left (-X)
+        new(
+            new Vector3I(-1, 0, 0),
+            new Vector3(0, 0, 16),
+            new Vector3(0, 16, 16),
+            new Vector3(0, 16, 0),
+            new Vector3(0, 0, 0),
+            Vector3.Left
+        ),
+
+        // Top (+Y)
+        new(
+            new Vector3I(0, 1, 0),
+            new Vector3(0, 16, 0),
+            new Vector3(0, 16, 16),
+            new Vector3(16, 16, 16),
+            new Vector3(16, 16, 0),
+            Vector3.Up
+        ),
+
+        // Bottom (-Y)
+        new(
+            new Vector3I(0, -1, 0),
+            new Vector3(0, 0, 16),
+            new Vector3(0, 0, 0),
+            new Vector3(16, 0, 0),
+            new Vector3(16, 0, 16),
+            Vector3.Down
+        ),
+
+        // Front (+Z)
+        new(
+            new Vector3I(0, 0, 1),
+            new Vector3(16, 0, 16),
+            new Vector3(16, 16, 16),
+            new Vector3(0, 16, 16),
+            new Vector3(0, 0, 16),
+            Vector3.Back
+        ),
+
+        // Back (-Z)
+        new(
+            new Vector3I(0, 0, -1),
+            new Vector3(0, 0, 0),
+            new Vector3(0, 16, 0),
+            new Vector3(16, 16, 0),
+            new Vector3(16, 0, 0),
+            Vector3.Forward
+        )
+    }; 
+
     public static ArrayMesh BuildMesh(Vector3I coordinate, Chunk chunk, Dictionary<Vector3I,Chunk> neighborChunks)
     {
         ArgumentNullException.ThrowIfNull(chunk);
 
+        if (chunk.IsEmpty())
+            return BuildChunkMesh(coordinate, chunk, neighborChunks);
+
+        return BuildVoxelMesh(coordinate, chunk, neighborChunks);
+    }
+
+    private static ArrayMesh BuildVoxelMesh(Vector3I coordinate, Chunk chunk, Dictionary<Vector3I,Chunk> neighborChunks)
+    {
         SurfaceTool surface = new();
         surface.Begin(Mesh.PrimitiveType.Triangles);
 
@@ -103,16 +174,16 @@ public static class ChunkMesher
                 for(int z = 0; z < Chunk.SIZE; z++)
                 {
                     Vector3I voxelCoordinate = new(x,y,z);
-                    Vector3I voxelPosition = ChunkStorage.CoordToPos(coordinate) + voxelCoordinate;
+                    Vector3I voxelPosition = CoordUtils.CoordToPos(coordinate) + voxelCoordinate;
 
                     Voxel voxel = chunk.GetVoxel(voxelCoordinate);
 
                     if (voxel.Type == Voxel.VoxelTypeEnum.Air)
                         continue;
 
-                    foreach(Face face in _faces)
+                    foreach(Face face in _voxelFaces)
                     {
-                        Voxel neighborVoxel;
+                        Voxel neighborVoxel = voxel;
 
                         Vector3I neighborVoxelCoordinate = voxelCoordinate + face.Direction; 
 
@@ -121,16 +192,14 @@ public static class ChunkMesher
                             neighborVoxelCoordinate.Z < 0 || neighborVoxelCoordinate.Z >= Chunk.SIZE)
                         {
                             Vector3I neighborChunkCoordinate = coordinate + face.Direction;
-                            Vector3I neighborChunkPosition = ChunkStorage.CoordToPos(neighborChunkCoordinate);
+                            Vector3I neighborChunkPosition = CoordUtils.CoordToPos(neighborChunkCoordinate);
 
                             Vector3I neighborVoxelPosition = voxelPosition + face.Direction;
 
                             neighborVoxelCoordinate = neighborVoxelPosition - neighborChunkPosition;
 
-                            if (!neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
-                                continue;
-                            
-                            neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);
+                            if (neighborChunks.TryGetValue(neighborChunkCoordinate, out Chunk neighborChunk))
+                                neighborVoxel = neighborChunk.GetVoxel(neighborVoxelCoordinate);
                         }
                         else
                         {
@@ -153,31 +222,41 @@ public static class ChunkMesher
         if (!hasGeometry)
             return new ArrayMesh();
 
-        return surface.Commit();;
+        return surface.Commit();
     }
 
-    /*
-    public static Dictionary<Vector3I, ArrayMesh> BuildMeshes(Dictionary<Vector3I, Chunk > chunks, Dictionary<Vector3I,Chunk> neighborChunks)
+    private static ArrayMesh BuildChunkMesh(Vector3I coordinate, Chunk chunk, Dictionary<Vector3I,Chunk> neighborChunks)
     {
-        Dictionary<Vector3I, ArrayMesh> arrayMeshes = new();
-        foreach((Vector3I coordinate, Chunk chunk) in chunks)
+        SurfaceTool surface = new();
+        surface.Begin(Mesh.PrimitiveType.Triangles);
+
+        bool hasGeometry = false;
+
+        if (chunk._fillVoxelType == Voxel.VoxelTypeEnum.Air)
+            return new ArrayMesh();
+
+        foreach(Face face in _chunkFaces)
         {
-            Dictionary<Vector3I, Chunk> neighbors = new();
-            foreach (Vector3I neighborSides in Chunk.CHUNK_SIDES)
-            {
-                if (!neighborChunks.TryGetValue(coordinate + neighborSides, out Chunk neighborChunk))
-                    continue;
+            Vector3I neighborChunkCoord = coordinate + face.Direction;
 
-                neighbors.Add(coordinate + neighborSides, chunk);
-            }
+            if (!neighborChunks.TryGetValue(neighborChunkCoord, out Chunk neighborChunk))
+                throw new KeyNotFoundException($"Чанк по координатам {neighborChunkCoord} не найден.");
 
-            ArrayMesh arrayMesh = BuildMesh(coordinate, chunk, neighbors);
-            arrayMeshes.Add(coordinate, arrayMesh);
+            if(neighborChunk._fillVoxelType != Voxel.VoxelTypeEnum.Air)
+                continue;
+
+            Color color = GetFaceColor(chunk._fillVoxelType, face.Normal);
+
+            AddFace(surface, Vector3.Zero, face, color);
+
+            hasGeometry = true;
         }
 
-        return arrayMeshes;
+        if (!hasGeometry)
+            return new ArrayMesh();
+
+        return surface.Commit();
     }
-    */
     
     private static void AddFace(SurfaceTool surface, Vector3 origin, Face face, Color color)
     {
@@ -200,7 +279,7 @@ public static class ChunkMesher
         surface.AddVertex(position);
     }
 
-    public static Color GetFaceColor(Voxel.VoxelTypeEnum type, Vector3 normal)
+    private static Color GetFaceColor(Voxel.VoxelTypeEnum type, Vector3 normal)
     {
         return type switch
         {
