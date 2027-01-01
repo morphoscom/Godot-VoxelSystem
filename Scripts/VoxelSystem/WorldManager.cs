@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using Profiler;
 
 namespace VoxelSystem;
 
@@ -19,14 +20,21 @@ public partial class WorldManager : Node
 		//	//
 		foreach (Vector2I storageColumnsToAdd in columnCoordinates.StorageAdded)
 		{
+			WorldProfiler.StartStopWatch("ColumnGeneration");
+
 			Column column = _terrainGenerator.GenerateColumn(storageColumnsToAdd);
 
 			_columnStorage.AddColumn(storageColumnsToAdd, column);
+
+			WorldProfiler.StopStopWatch("ColumnGeneration");
 		}
 
 		
+		
 		foreach (Vector2I renderColumnsToAdd in columnCoordinates.RenderAdded)
 		{
+			WorldProfiler.StartStopWatch("ColumnRenderer");
+
 			Column column = _columnStorage.GetColumn(renderColumnsToAdd);
 
 			Dictionary<Vector2I, Column> neighborColumns = _columnStorage.GetNeighborColumns(renderColumnsToAdd);
@@ -55,7 +63,11 @@ public partial class WorldManager : Node
 
 				_chunkRenderer.AddMesh(coordinate, arrayMesh);
 			}
+
+			WorldProfiler.StopStopWatch("ColumnRenderer");
 		}
+
+		
 		
 		foreach (Vector2I storageColumnsToRemove in columnCoordinates.StorageRemoved)
 		{
@@ -99,5 +111,7 @@ public partial class WorldManager : Node
 		_columnTracker = new() {Target = target};
 
 		_chunkRenderer = new(this);
+
+		WorldProfiler.SubscribeToGDLoggerWatch();
     }
 }

@@ -44,7 +44,6 @@ public class NoiseTerrainGenerator : ITerrainGenerator
 			else
 			{
 				chunk.ChangeFillType(Voxel.VoxelTypeEnum.Stone);
-				DebugDraw3D.DrawBox(CoordUtils.CoordToPos(chunkCoord), Quaternion.Identity, new Vector3(16,16,16), Colors.Blue, false, 5f);
 			}
 
 			column.AddChunk(chunkCoord, chunk);

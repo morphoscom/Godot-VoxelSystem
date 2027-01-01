@@ -132,23 +132,43 @@ public static class WorldProfiler
 
 	public static void SubscribeToGDLoggerWatch()
 	{
-		DebugScreen.Instance?.Watch("Chunk Generation | Total (ms)",
-			() => WorldProfiler.GetTotalTime("ChunkGeneration").ToString("F2"));
+		//Column Generation
+		DebugScreen.Instance?.Watch("Column Generation | Total (ms)",
+			() => WorldProfiler.GetTotalTime("ColumnGeneration").ToString("F2"));
 
-		DebugScreen.Instance?.Watch("Chunk Generation | Min (ms)",
-			() => WorldProfiler.GetMinTime("ChunkGeneration").ToString("F2"));
+		DebugScreen.Instance?.Watch("Column Generation | Min (ms)",
+			() => WorldProfiler.GetMinTime("ColumnGeneration").ToString("F2"));
 
-		DebugScreen.Instance?.Watch("Chunk Generation | Max (ms)",
-			() => WorldProfiler.GetMaxTime("ChunkGeneration").ToString("F2"));
+		DebugScreen.Instance?.Watch("Column Generation | Max (ms)",
+			() => WorldProfiler.GetMaxTime("ColumnGeneration").ToString("F2"));
 
-		DebugScreen.Instance?.Watch("Chunk Generation | Average (ms)",
-			() => WorldProfiler.GetAverageTime("ChunkGeneration").ToString("F2"));
+		DebugScreen.Instance?.Watch("Column Generation | Average (ms)",
+			() => WorldProfiler.GetAverageTime("ColumnGeneration").ToString("F2"));
 			
-		DebugScreen.Instance?.Watch("Chunk Generation | P95 (ms)",
-			() => WorldProfiler.GetPercentileTime("ChunkGeneration", 95).ToString("F2"));
+		DebugScreen.Instance?.Watch("Column Generation | P95 (ms)",
+			() => WorldProfiler.GetPercentileTime("ColumnGeneration", 95).ToString("F2"));
 
-		DebugScreen.Instance?.Watch("Chunk Generation | Count",
-			() => WorldProfiler.GetCount("ChunkGeneration").ToString("F2"));
+		DebugScreen.Instance?.Watch("Column Generation | Count",
+			() => WorldProfiler.GetCount("ColumnGeneration").ToString("F2"));
+
+		//Column Renderer
+		DebugScreen.Instance?.Watch("Column Renderer | Total (ms)",
+			() => WorldProfiler.GetTotalTime("ColumnRenderer").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Column Renderer | Min (ms)",
+			() => WorldProfiler.GetMinTime("ColumnRenderer").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Column Renderer | Max (ms)",
+			() => WorldProfiler.GetMaxTime("ColumnRenderer").ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Column Renderer | Average (ms)",
+			() => WorldProfiler.GetAverageTime("ColumnRenderer").ToString("F2"));
+			
+		DebugScreen.Instance?.Watch("Column Renderer | P95 (ms)",
+			() => WorldProfiler.GetPercentileTime("ColumnRenderer", 95).ToString("F2"));
+
+		DebugScreen.Instance?.Watch("Column Renderer | Count",
+			() => WorldProfiler.GetCount("ColumnRenderer").ToString("F2"));
 	}
 	/*
 	public static void AddChunkTrackerConsoleComands(ChunkTracker chunkTracker)
