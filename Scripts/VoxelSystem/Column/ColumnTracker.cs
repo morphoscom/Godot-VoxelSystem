@@ -12,46 +12,45 @@ public class ColumnTracker
 
 	public Node3D Target {get;set;} = null; 
 	public int Radius {get;set;} = 10;
+	public List<Vector2I> StorageAdded {get; private set;} = new();
+	public List<Vector2I> StorageRemoved {get; private set;} = new();
+	public List<Vector2I> RenderAdded {get; private set;} = new();
+	public List<Vector2I> RenderRemoved {get; private set;} = new();
 
 	public void StartUpdate() => _isUpdate = true;
 	public void StopUpdate() => _isUpdate = false;
 
-	public ColumnCoordinates Update()
+	public void Update()
 	{
 		if (Target == null || _isUpdate == false)
-			return new();
+			return;
 
 		Vector3 targetPosition = Target.GlobalPosition;
 
 		Vector3I newTargetChunkCoordinate = CoordUtils.PosToCoord(targetPosition);
 
 		if (_targetChunkCoordinate == newTargetChunkCoordinate && !_isFirst)
-			return new();
+			return;
 
 		_isFirst = false;
 
 		_targetChunkCoordinate = newTargetChunkCoordinate;
 
-		return TargetChunkCoordinateChanged();
+		TargetChunkCoordinateChanged();
 	}
 
-	private ColumnCoordinates TargetChunkCoordinateChanged()
+	private void TargetChunkCoordinateChanged()
 	{
 		List<Vector2I> newStorageColumnCoords = GetColumnCoords(1);
 		List<Vector2I> newRenderColumnCoords = GetColumnCoords();
 
-		ColumnCoordinates columnCoordinate = new()
-		{
-			StorageAdded = GetChanges(newStorageColumnCoords, _storageColumnCoords),
-			StorageRemoved = GetChanges(_storageColumnCoords, newStorageColumnCoords),
-			RenderAdded = GetChanges(newRenderColumnCoords, _renderColumnCoords),
-			RenderRemoved = GetChanges(_renderColumnCoords, newRenderColumnCoords),
-		};
-
+		StorageAdded = GetChanges(newStorageColumnCoords, _storageColumnCoords);
+		StorageRemoved = GetChanges(_storageColumnCoords, newStorageColumnCoords);
+		RenderAdded = GetChanges(newRenderColumnCoords, _renderColumnCoords);
+		RenderRemoved = GetChanges(_renderColumnCoords, newRenderColumnCoords);
+		
 		_storageColumnCoords = newStorageColumnCoords;
 		_renderColumnCoords = newRenderColumnCoords;
-		
-		return columnCoordinate;
 	}
 
 	private List<Vector2I> GetColumnCoords(int offset = 0)

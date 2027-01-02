@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using Profiler;
+using System;
 
 namespace VoxelSystem;
 
@@ -10,65 +11,20 @@ public partial class WorldManager : Node
 	private ITerrainGenerator _terrainGenerator;
 	private ColumnTracker _columnTracker;
 	private ChunkRenderer _chunkRenderer;
+	private TaskScheduler _taskScheduler;
 	
 	private RandomNumberGenerator _randomNumberGenerator = new();
 	private int _seed;
 
-	// Стоит создать контейнеры и обробатывать чанки по столбцам
-	public void UpdateChunks(ColumnCoordinates columnCoordinates)
+	public void UpdateChunks()
 	{
 		//	//
-		foreach (Vector2I storageColumnsToAdd in columnCoordinates.StorageAdded)
+		foreach (Vector2I storageColumnsToAdd in _columnTracker.StorageAdded)
 		{
-			WorldProfiler.StartStopWatch("ColumnGeneration");
-
-			Column column = _terrainGenerator.GenerateColumn(storageColumnsToAdd);
-
-			_columnStorage.AddColumn(storageColumnsToAdd, column);
-
-			WorldProfiler.StopStopWatch("ColumnGeneration");
+			_taskScheduler.SendToGenerating(storageColumnsToAdd);
 		}
-
 		
-		
-		foreach (Vector2I renderColumnsToAdd in columnCoordinates.RenderAdded)
-		{
-			WorldProfiler.StartStopWatch("ColumnRenderer");
-
-			Column column = _columnStorage.GetColumn(renderColumnsToAdd);
-
-			Dictionary<Vector2I, Column> neighborColumns = _columnStorage.GetNeighborColumns(renderColumnsToAdd);
-
-			Dictionary<Vector3I, Chunk> chunks = column.GetAllChunks();
-
-			foreach((Vector3I coordinate, Chunk chunk) in chunks)
-			{
-				Dictionary<Vector3I, Chunk> neighborChunks = new();
-
-				foreach(Vector3I chunkSide in Chunk.CHUNK_SIDES)
-				{
-					Column neighborColumn = column;
-
-					if (chunkSide.Y == 0)
-						neighborColumn = neighborColumns.GetValueOrDefault(new Vector2I(chunkSide.X + coordinate.X, chunkSide.Z + coordinate.Z));
-
-					Vector3I neighborChunkCoord = chunkSide + coordinate;
-					Chunk neighborChunk = neighborColumn.GetChunk(neighborChunkCoord); 
-
-					neighborChunks.Add(neighborChunkCoord, neighborChunk);
-				}
-				
-
-				ArrayMesh arrayMesh = ChunkMesher.BuildMesh(coordinate, chunk, neighborChunks);
-
-				_chunkRenderer.AddMesh(coordinate, arrayMesh);
-			}
-
-			WorldProfiler.StopStopWatch("ColumnRenderer");
-		}
-
-		
-		
+		/*
 		foreach (Vector2I storageColumnsToRemove in columnCoordinates.StorageRemoved)
 		{
 			_columnStorage.RemoveColumn(storageColumnsToRemove);
@@ -85,16 +41,58 @@ public partial class WorldManager : Node
 				_chunkRenderer.RemoveMesh(coordinate);
 			}
 		}
+		*/
+	}
+
+	private void OnColumnGenerated(Vector2I coordinate, Column column)
+	{
+		GD.Print("test");
+		_columnStorage.PrintColumns();
+		_columnStorage.AddColumn(coordinate, column);
+
+		if (!_columnTracker.RenderAdded.Contains(coordinate))
+			return;
+
+		Dictionary<Vector2I, Column> neighborColumns = _columnStorage.GetNeighborColumns(coordinate);
+
+		Dictionary<Vector3I, Chunk> chunks = column.GetAllChunks();
+
+		foreach((Vector3I chunkCoord, Chunk chunk) in chunks)
+		{
+			Dictionary<Vector3I, Chunk> neighborChunks = new();
+
+			foreach(Vector3I chunkSide in Chunk.CHUNK_SIDES)
+			{
+				Column neighborColumn = column;
+
+				if (chunkSide.Y == 0)
+					neighborColumn = neighborColumns.GetValueOrDefault(new Vector2I(chunkSide.X + chunkCoord.X, chunkSide.Z + chunkCoord.Z));
+
+				Vector3I neighborChunkCoord = chunkSide + chunkCoord;
+				Chunk neighborChunk = neighborColumn.GetChunk(neighborChunkCoord); 
+
+				neighborChunks.Add(neighborChunkCoord, neighborChunk);
+			}
+			
+			_taskScheduler.SendToMeshing(chunkCoord, chunk, neighborChunks);
+		}
+	}
+
+	private void OnChunkMeshed(Vector3I coordinate, ArrayMesh arrayMesh)
+	{
+		_chunkRenderer.AddMesh(coordinate, arrayMesh);
 	}
 
     public override void _PhysicsProcess(double delta)
     {
-        ColumnCoordinates columnCoordinates = _columnTracker.Update();
+        _columnTracker.Update();
 
-		if (columnCoordinates.StorageAdded.Count != 0 || columnCoordinates.StorageRemoved.Count != 0)
+		if (_columnTracker.StorageAdded.Count != 0 || _columnTracker.StorageRemoved.Count != 0)
 		{
-			UpdateChunks(columnCoordinates);
+			UpdateChunks();
 		}
+
+		_taskScheduler.Update();
 
 		//
     }
@@ -111,6 +109,10 @@ public partial class WorldManager : Node
 		_columnTracker = new() {Target = target};
 
 		_chunkRenderer = new(this);
+
+		_taskScheduler = new TaskScheduler(_terrainGenerator);
+		_taskScheduler.ColumnGenerated += OnColumnGenerated;
+		_taskScheduler.ChunkMeshed += OnChunkMeshed;
 
 		WorldProfiler.SubscribeToGDLoggerWatch();
     }

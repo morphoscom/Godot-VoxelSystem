@@ -19,8 +19,8 @@ public class TaskScheduler
 	private readonly ITerrainGenerator _terrainGenerator;
 	private readonly int _seed;
 
-	public event Action<(Vector2I, Column)> ChunkGenerated;
-	public event Action<(Vector3I, ArrayMesh)> ChunkMeshed;
+	public event Action<Vector2I, Column> ColumnGenerated;
+	public event Action<Vector3I, ArrayMesh> ChunkMeshed;
 
 	public TaskScheduler(ITerrainGenerator terrainGenerator)
 	{
@@ -59,7 +59,7 @@ public class TaskScheduler
 			}
 			else
 			{	
-				ChunkGenerated?.Invoke((coordinate, task.Result));
+				ColumnGenerated?.Invoke(coordinate, task.Result);
 			}
 
 			_runningTasksToGenerate.RemoveAt(i);
@@ -85,7 +85,7 @@ public class TaskScheduler
 			}
 			else
 			{	
-				ChunkMeshed?.Invoke((coordinate, task.Result));
+				ChunkMeshed?.Invoke(coordinate, task.Result);
 			}
 
 			_runningTasksToMesh.RemoveAt(i);

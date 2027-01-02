@@ -9,6 +9,8 @@ public class ColumnsStorage
 
 	public void AddColumn(Vector2I coordinate, Column column)
 	{
+		ArgumentNullException.ThrowIfNull(column);
+
 		if (_columns.ContainsKey(coordinate))
 			throw new ArgumentException($" столбец по координатам {coordinate} уже существует.");
 
@@ -44,5 +46,10 @@ public class ColumnsStorage
 		}
 
 		return neighborColumns;
+	}
+
+	public void PrintColumns()
+	{
+		GD.Print(string.Join(",", _columns));
 	}
 }
